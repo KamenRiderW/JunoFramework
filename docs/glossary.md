@@ -218,5 +218,5 @@
 - **平台边界**：已验证支持与仅有存根或未验证的平台说明，见 [platforms.md](platforms.md)；Windows、Android 与 WebGL 是主要验证平台，iOS 只有存根且未验证，协议转换工具只带 Windows 版。
 - **服务器生产边界**：服务器作为本机参考实现与正式上线之间的差距及扩展点，见 [server-production.md](server-production.md)。
 - **许可与第三方声明**：仓库自有代码的许可证在根目录的许可文件中，第三方组件与素材的许可证和署名在第三方声明文件中；白话摘要见 [license.md](license.md)。
-- **贡献与安全披露**：提交问题与改动的约定见 [CONTRIBUTING.md](../CONTRIBUTING.md)，安全问题的私下反馈方式见 [SECURITY.md](../SECURITY.md)，版本变化见 [CHANGELOG.md](../CHANGELOG.md)。
+- **贡献与安全披露**：本仓库不接受外部提交与合并请求（Pull Request）；使用、问题反馈与安全渠道的约定见 [CONTRIBUTING.md](../CONTRIBUTING.md)，安全问题的私下反馈方式见 [SECURITY.md](../SECURITY.md)，版本变化见 [CHANGELOG.md](../CHANGELOG.md)。
 - **起步指引 / 配方**：[getting-started.md](getting-started.md) 说明第一次跑通的检查点与首次导入排错；[recipes/](recipes/) 提供把公共示例流程替换成自己游戏的逐文件清单与加一组冒烟测试的步骤。

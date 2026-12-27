@@ -48,7 +48,7 @@
 
 **可以闭源发布自己的游戏或产品吗？** 可以；MIT 不要求开源你的项目，只要求保留版权与许可声明。
 
-**必须把自己的修改贡献回来吗？** 不需要；MIT 不要求回馈，但欢迎按 [CONTRIBUTING.md](../CONTRIBUTING.md) 提交问题与改进。
+**必须把自己的修改贡献回来吗？** 不需要；MIT 不要求回馈，本仓库也不接受外部提交与合并请求（Pull Request）；使用说明与问题反馈见 [CONTRIBUTING.md](../CONTRIBUTING.md)。
 
 **可以改名字或换品牌吗？** 可以；改名或改文案时不要删除第三方版权/商标声明，也不要使用第三方作者的名字做背书。仓库名、公告与产品名的商标权不随代码许可授予。
 
@@ -64,6 +64,6 @@
 
 - [LICENSE](../LICENSE)：本仓库自有代码的 MIT 许可原文。
 - [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)：全部第三方组件、素材、工具与依赖的许可证名称、位置、原文与链接。
-- [CONTRIBUTING.md](../CONTRIBUTING.md)：贡献相关的许可说明。
+- [CONTRIBUTING.md](../CONTRIBUTING.md)：贡献与使用说明（不接受外部提交）及许可说明。
 - [server-production.md](server-production.md) 与 [release-signing.md](release-signing.md)：上线与密钥管理边界。
 - [README.md](../README.md) 与 [glossary.md](glossary.md)：仓库结构与术语说明。

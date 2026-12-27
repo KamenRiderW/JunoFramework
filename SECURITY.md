@@ -56,5 +56,5 @@
 - [docs/release-signing.md](docs/release-signing.md)：密钥、签名、审计与轮换。
 - [docs/platforms.md](docs/platforms.md)：平台与原生插件边界。
 - [docs/license.md](docs/license.md) 与 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：许可与第三方组件。
-- [CONTRIBUTING.md](CONTRIBUTING.md)：贡献指南与验证命令。
+- [CONTRIBUTING.md](CONTRIBUTING.md)：贡献与使用说明、问题反馈与安全渠道。
 - [CHANGELOG.md](CHANGELOG.md)：版本变更记录。
