@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- 游戏服务器的宿主：ASP.NET Core（Kestrel）、连接管理。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>JunoFramework.Server</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 服务器的表格数据（同步到 shared/ServerExport/Tables/Data/），复制到输出目录的 Tables/ 下 -->
+    <None Include="../../shared/ServerExport/Tables/Data/*.bytes" Link="Tables/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../JunoFramework.Shared/JunoFramework.Shared.csproj" />
+    <ProjectReference Include="../JunoFramework.Server.Logic/JunoFramework.Server.Logic.csproj" />
+  </ItemGroup>
+
+</Project>

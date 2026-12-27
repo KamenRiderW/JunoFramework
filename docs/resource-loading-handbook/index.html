@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JunoFramework 资源加载学习手册</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<main class="page">
+  <p class="kicker">JunoFramework · 额外学习手册</p>
+  <h1>JunoFramework 资源加载学习手册</h1>
+  <p class="lead">用 6 节短课 + 1 节综合复习，把 Unity Addressables 的资源管理与 JunoFramework 的实际配置对起来：分组、key、label、资源目录、引用计数、作用域、对象池、打包边界、热更、下载、缓存与签名。</p>
+
+  <div class="mission-note"><strong>怎么用</strong>：每课 5–10 分钟；每课有可展开的「自检」/「要点回顾」和 4 题即时小测（点选项马上知道对错）。按顺序读最顺；也可以从目录直接跳到需要的课。下面所有页面都是本目录里的静态 HTML，直接用浏览器打开即可；字体和样式来自 <code>assets/course.css</code>，不需要联网。</div>
+
+  <h2>课程目录</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>#</th><th>课时</th><th>你会搞懂</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td><a href="lessons/0001-addressables-four-words.html">四个词看懂 Addressables</a></td>
+        <td>Address（key）/ Label / Group / Catalog —— 和 JunoFramework 的真实配置对上号</td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td><a href="lessons/0002-life-of-a-resource.html">一个资源的一生</a></td>
+        <td>引用计数、四种作用域、<code>AssetHandle</code>、<code>PrefabPool</code>、泄漏怎么查</td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td><a href="lessons/0003-groups-and-packing.html">分组与打包边界</a></td>
+        <td>一组 = 一个包；层 × 分发方式；Local / Remote 模板；Append Hash；重复依赖与 <code>Shared_*</code></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td><a href="lessons/0004-hot-update.html">热更与内容更新</a></td>
+        <td>新 catalog + 变化的包；<code>Patch_&lt;原分组名&gt;</code>；<code>patch_manifest.json</code>；登录前下载 → 激活 → 回退；什么能被补丁换掉</td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td><a href="lessons/0005-remote-download-and-cache.html">远程下载与缓存</a></td>
+        <td>下载阶段、重试与流量询问、内容寻址缓存、全部下载、签名与信任根</td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td><a href="lessons/0006-junoframework-map.html">JunoFramework 的资源加载地图</a></td>
+        <td>类、菜单、配置文件都在哪；出问题看哪里</td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td><a href="lessons/0007-review.html">综合复习与自测</a></td>
+        <td>两条主线口头复述 + 8 个关键概念 + 8 题跨课混合小测</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>速查表</h2>
+  <p><a href="reference/addressables-junoframework-map.html">Addressables ↔ JunoFramework 速查表</a>：概念 / 通用含义 / JunoFramework 实例的对照表，加上菜单与配置速查。随时查。</p>
+
+  <h2>和正式文档的关系</h2>
+  <ul>
+    <li><a href="../architecture.md">docs/architecture.md</a> §3 资源管理：接口与使用面、分组 / key / label、下载与热更、分发方式（正式参考）。</li>
+    <li><a href="../manual.md">docs/manual.md</a> §4.3 加资源、新建分组；§6.3 发一次热更；§6.4 本地测试正式包 / 正式发布（操作步骤）。</li>
+    <li>本手册是学习用补充材料：把概念串起来、加小测和代码地图；与正式文档或代码不一致时，以正式文档和代码为准。</li>
+  </ul>
+
+  <h2>引用到的代码与配置</h2>
+  <ul>
+    <li>资源管理：<code>client/Assets/Scripts/Core/Assets/</code>；对象池：<code>client/Assets/Scripts/Core/Pooling/</code></li>
+    <li>框架侧：<code>client/Assets/Scripts/Game/</code>（<code>Loading/</code>、<code>UI/</code>、<code>HotUpdate/</code>、<code>Generated/</code>）；编辑器工具：<code>client/Assets/Scripts/Editor/</code></li>
+    <li>配置：<code>ProjectSettings/JunoFrameworkModules.json</code>、<code>ProjectSettings/JunoFrameworkContentSigning.json</code>、<code>client/Assets/AddressableAssetsData/</code></li>
+  </ul>
+
+  <footer>JunoFramework 资源加载学习手册</footer>
+</main>
+</body>
+</html>

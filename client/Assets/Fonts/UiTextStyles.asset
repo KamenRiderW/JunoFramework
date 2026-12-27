@@ -1,0 +1,92 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee857ec4c421b644b992b0057a14e4de, type: 3}
+  m_Name: UiTextStyles
+  m_EditorClassIdentifier: 
+  _font: {fileID: 11400000, guid: 31d85276b2ae0424c81b66358eaadeaf, type: 2}
+  _styles:
+  - Name: Notice
+    Material: {fileID: 2100000, guid: 53526947d1b5ec64a882fd841704e460, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  - Name: Title
+    Material: {fileID: 2100000, guid: d5fcba1e46252dc4083e9455eea36f7c, type: 2}
+    FontStyle: 0
+    Color: {r: 0.949, g: 0.902, b: 0.776, a: 1}
+  - Name: Heading
+    Material: {fileID: 2100000, guid: e0fd000a62a4b2f43b97edb6950bf62f, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 0.839, b: 0.471, a: 1}
+  - Name: Body
+    Material: {fileID: 2100000, guid: bd828dc8b43480a4ca3a9c0bcf1791f2, type: 2}
+    FontStyle: 0
+    Color: {r: 0.961, g: 0.91, b: 0.784, a: 1}
+  - Name: BodyCream
+    Material: {fileID: 2100000, guid: bd828dc8b43480a4ca3a9c0bcf1791f2, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 0.855, b: 0.5, a: 1}
+  - Name: BodyError
+    Material: {fileID: 2100000, guid: bd828dc8b43480a4ca3a9c0bcf1791f2, type: 2}
+    FontStyle: 0
+    Color: {r: 0.933333, g: 0.152941, b: 0.278431, a: 1}
+  - Name: Stat
+    Material: {fileID: 2100000, guid: 53526947d1b5ec64a882fd841704e460, type: 2}
+    FontStyle: 0
+    Color: {r: 0.98, g: 0.961, b: 0.882, a: 1}
+  - Name: Gold
+    Material: {fileID: 2100000, guid: af6fc32d5bb3b6647944d933fe27bebc, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 0.839, b: 0.353, a: 1}
+  - Name: Level
+    Material: {fileID: 2100000, guid: c3be73bfa0d28894c8b6dc72014d232a, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 0.839, b: 0.471, a: 1}
+  - Name: ButtonGreen
+    Material: {fileID: 2100000, guid: d2f3eb4124c51964a934785d2c84bc42, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  - Name: ButtonBlue
+    Material: {fileID: 2100000, guid: fcfc619c278f85a40a767011492e2b6b, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  - Name: ButtonRed
+    Material: {fileID: 2100000, guid: 15ffec84985741242896f30d14329c31, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  - Name: ButtonOrange
+    Material: {fileID: 2100000, guid: db1023a450d73164e8cd073468add5ee, type: 2}
+    FontStyle: 0
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  - Name: ButtonGray
+    Material: {fileID: 2100000, guid: 155cc9b71c4fdfd45bd6edf82152d804, type: 2}
+    FontStyle: 0
+    Color: {r: 0.854902, g: 0.862745, b: 0.905882, a: 1}
+  - Name: PopupTitle
+    Material: {fileID: 2100000, guid: f77acd877cd51724d9f49c547b6bed5f, type: 2}
+    FontStyle: 0
+    Color: {r: 0.36, g: 0.09, b: 0.08, a: 1}
+  - Name: PopupBody
+    Material: {fileID: 0}
+    FontStyle: 0
+    Color: {r: 0.13, g: 0.13, b: 0.13, a: 1}
+  - Name: Input
+    Material: {fileID: 0}
+    FontStyle: 0
+    Color: {r: 1, g: 1, b: 1, a: 1}
+  - Name: InputPlaceholder
+    Material: {fileID: 0}
+    FontStyle: 2
+    Color: {r: 0.854902, g: 0.862745, b: 0.905882, a: 1}
+  - Name: Plain
+    Material: {fileID: 0}
+    FontStyle: 0
+    Color: {r: 0.92156863, g: 0.92156863, b: 0.92156863, a: 1}

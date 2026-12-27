@@ -1,0 +1,16 @@
+# 编译产物
+bin/
+obj/
+# IDE
+.vs/
+.idea/
+*.user
+*.DotSettings.user
+# 运行时产生的（日志、本机数据库）
+Logs/
+*.db
+*.db-shm
+*.db-wal
+
+# 服务器运行时写的（开发用的令牌密钥、以后的本机数据库）
+src/JunoFramework.Server/Data/

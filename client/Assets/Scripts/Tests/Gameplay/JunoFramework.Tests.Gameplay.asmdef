@@ -1,0 +1,49 @@
+{
+    "name": "JunoFramework.Tests.Gameplay",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Tests.Framework",
+        "JunoFramework.Tests.Framework.Net",
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Dev",
+        "JunoFramework.Dev.Hot",
+        "JunoFramework.Core.Assets",
+        "JunoFramework.Core.Events",
+        "JunoFramework.Core.Pooling",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Hot",
+        "JunoFramework.Game.Contracts",
+        "JunoFramework.Game.Login",
+        "JunoFramework.Game.Net",
+        "JunoFramework.Game.AppUpdate",
+        "JunoFramework.Gameplay.Service",
+        "JunoFramework.Gameplay",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipeline.Universal.ShaderLibrary",
+        "UniTask",
+        "Unity.Addressables",
+        "Unity.ResourceManager",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Luban.Runtime",
+        "JunoFramework.Protocol",
+        "JunoFramework.Shared",
+        "Unity.InputSystem",
+        "Unity.Cinemachine"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || DEVELOPMENT_BUILD",
+        "UNITY_EDITOR || JUNOFRAMEWORK_TEST_PROFILE_FULL"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

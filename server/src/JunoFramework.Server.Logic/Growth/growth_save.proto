@@ -1,0 +1,13 @@
+// 成长存下来的那份（服务器自己的存档：在玩家库 player_modules 里，模块名 growth；不发给客户端，客户端看到的是协议里的 GrowthData）。
+// 规矩照协议：只加字段，编号不改、不复用，删掉的写 reserved。改完在服务器仓库跑同步工具重新生成 C#（dotnet run tools/sync-from-client.cs）。
+syntax = "proto3";
+
+package junoframework.save.growth;
+
+option csharp_namespace = "JunoFramework.Server.Logic.Growth";
+
+message GrowthSave {
+  int32 level = 1;
+  int32 exp = 2;
+  int64 gold = 3;
+}

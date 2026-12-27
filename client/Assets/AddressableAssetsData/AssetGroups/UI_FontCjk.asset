@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI_FontCjk
+  m_EditorClassIdentifier: 
+  m_GroupName: UI_FontCjk
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 8b451122448ce4c45b3f663f555c94e2
+  m_SerializeEntries:
+  - m_GUID: 5d0573e984af41d4ebfad4c1b15d2ccc
+    m_Address: UI/Font/CJK
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 6d52d17f87cd70842b4638c52d02a592, type: 2}
+    - {fileID: 11400000, guid: b7c8c2dd9542d5b45940efae9adc6dd9, type: 2}

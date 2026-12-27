@@ -1,0 +1,28 @@
+{
+    "name": "JunoFramework.Gameplay.Service",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Core.Events",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Contracts",
+        "JunoFramework.Game.Hot",
+        "UniTask",
+        "Luban.Runtime",
+        "JunoFramework.Protocol",
+        "JunoFramework.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || JUNOFRAMEWORK_MODULE_GAME_SERVICES"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

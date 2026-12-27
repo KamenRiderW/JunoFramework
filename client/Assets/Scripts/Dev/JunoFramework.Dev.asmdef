@@ -1,0 +1,25 @@
+{
+    "name": "JunoFramework.Dev",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Core.Assets",
+        "JunoFramework.Core.Events",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Contracts",
+        "UniTask",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [
+        "UNITY_EDITOR || DEVELOPMENT_BUILD"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,6 @@
+# Tools/make_font.py 额外收进主字体（JunoFrameworkSans-Main.ttf）的字符（UTF-8）。
+# 主字体默认只含 ASCII 和界面固定文字用到的字（Tools/font_ui_chars.txt，自动收集）。代码里拼出来显示给玩家的文字
+# 如果用到 ASCII 以外的字，收集不到，把它们写在下面（空白和 # 开头的行不算），然后运行 python Tools/make_font.py。
+# 任意中文（玩家输入的、服务器下发的）由中文补充字体 JunoFrameworkSans-CJK.ttf 显示，不用写在这里。
+# 开发包里显示了主字体和中文补充字体里都没有的字，会打 [UI] Missing glyph 警告（UiFonts，第 8 项第 3 步）。
+

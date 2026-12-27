@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 服务器的单元测试（dotnet test）：业务核心用假的连接和手动拨的时钟测。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 服务器的表格数据（成长模块的测试读它） -->
+    <None Include="../../shared/ServerExport/Tables/Data/*.bytes" Link="Tables/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/JunoFramework.Shared/JunoFramework.Shared.csproj" />
+    <ProjectReference Include="../../src/JunoFramework.Server.Logic/JunoFramework.Server.Logic.csproj" />
+    <!-- 宿主：测 SQLite 的存储（SqliteSdkAccountStore） -->
+    <ProjectReference Include="../../src/JunoFramework.Server/JunoFramework.Server.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>速查表 · Addressables ↔ JunoFramework</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <a href="../index.html">← 手册目录</a>
+    <span>参考页 · 随时查</span>
+  </div>
+
+  <p class="kicker">Addressables × JunoFramework · 速查表</p>
+  <h1>Addressables ↔ JunoFramework</h1>
+  <p class="lead">一行一个概念：先给通用含义，再给 Unity Addressables + JunoFramework 里的实际名字。JunoFramework 一侧以 <code>docs/architecture.md</code> §3 和 <code>docs/manual.md</code> §4.3 / §6.3 为准，细节以代码为准。</p>
+
+  <h2>寻址、批量与打包</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>概念</th><th>通用含义</th><th>Unity Addressables + JunoFramework 实例</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Address</strong><br>地址 / 主键</td>
+        <td>一个稳定字符串；业务只认它，由清单解析到真实位置；不写文件路径。</td>
+        <td>JunoFramework 的 <strong>key</strong>：<code>Scene/Main</code>、<code>Char/PracticeTarget</code>、<code>Scene/TargetPractice</code>；格式 <code>&lt;类别&gt;/&lt;名字&gt;</code> 或 <code>&lt;类别&gt;/&lt;子类&gt;/&lt;名字&gt;</code>；代码只用生成常量 <code>AssetKeys.*</code>（<code>JunoFramework.Generated</code>）；随包代码用手写 <code>FrameworkKeys</code>；发布后尽量不改。</td>
+      </tr>
+      <tr>
+        <td><strong>Label</strong><br>标签</td>
+        <td>贴在一批资源上的记号，用来<strong>批量</strong>下载、预加载、查询；和分组是两条正交的轴，不标识资源。</td>
+        <td>JunoFramework 只允许两种：<code>Boot</code>（启动就绪）与 <code>Preload_&lt;Name&gt;</code>（某个场景 / 战斗的预加载集合，如 <code>Preload_Login</code>、<code>Preload_Main</code>、<code>Preload_TargetPractice</code>）；打在场景文件和该场景要用的资源上。</td>
+      </tr>
+      <tr>
+        <td><strong>Group</strong><br>分组</td>
+        <td>一起打包、下载、卸载、更新的单位；组内资源共同进退；共享依赖要提出来，否则重复打包。</td>
+        <td>JunoFramework 的分组：启动层 <code>Boot</code> / <code>Code</code>；常驻层 <code>Common</code>、<code>UI</code>、<code>UI_Common</code>、<code>UI_Loading</code>、<code>UI_FontCjk</code>、<code>Config</code>、<code>Scene_Login</code>、<code>Scene_Main</code>、<code>Shared_Shaders</code> 等；按需层 <code>Scene_TargetPractice</code>、<code>Test</code>。Pack Together（一组一个资源包，场景组另有场景包）；<code>BundleDuplicateCheck</code> 拦重复依赖。</td>
+      </tr>
+      <tr>
+        <td><strong>Catalog</strong><br>资源目录</td>
+        <td>一份清单：每个主键在哪个包、包从哪里取（远程 / 本地）、hash 是多少；更新内容 = 换清单 + 换变了的包。</td>
+        <td>JunoFramework 的「资源目录」：启动时由 <code>RemoteContent</code> 检查远程 catalog 是否变化（最多等 5 秒，超时离线继续）；热更构建生成新 catalog；验签 / 绑定后才激活（<code>StageVerifiedCatalogAsync</code> → <code>ActivateStagedCatalog</code>）。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>运行时、包与更新</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>概念</th><th>通用含义</th><th>Unity Addressables + JunoFramework 实例</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Bundle</strong><br>资源包</td>
+        <td>实际分发和下载的文件，下载、更新、卸载都以它为单位。</td>
+        <td>分组打出的 bundle；远程组文件名带内容 hash（Append Hash）；进包的在 <code>StreamingAssets/aa/&lt;平台&gt;/</code>，远程的在 <code>ServerData/</code>；<code>Test</code> 组每个资源一个 bundle（Pack Separately）。</td>
+      </tr>
+      <tr>
+        <td><strong>Handle &amp; Scope</strong><br>句柄与作用域</td>
+        <td>谁持有、谁释放；引用计数归零才真正卸掉；一批资源同生共死。</td>
+        <td>JunoFramework：<code>LoadAsync&lt;T&gt;</code> 返回 <code>AssetHandle&lt;T&gt;</code>（必须 <code>Dispose</code>）；<code>AssetScope</code> 绑一批句柄（场景 / 窗口 / 全程作用域，或 <code>CreateScope</code>），结束时一起释放；<code>PrefabPool</code> 挂在作用域上。</td>
+      </tr>
+      <tr>
+        <td><strong>Dependency</strong><br>依赖</td>
+        <td>被引用的资源跟着引用它的资源走；多个分组都引用的东西要提到共享组，否则重复打包。</td>
+        <td>靶子引用的材质 / 动画跟着靶子进同组；材质用的着色器在 <code>Shared_Shaders</code>（不复制，作依赖）。<code>JunoFramework/检查/重复打包</code>（<code>BundleDuplicateCheck</code>）与依赖报告拦重复 / 跨组依赖。</td>
+      </tr>
+      <tr>
+        <td><strong>Content Update</strong><br>内容更新</td>
+        <td>新清单 + 变化的包；旧包留给旧客户端；下载 → 验证 → 激活，失败回退。</td>
+        <td>JunoFramework 热更构建（<code>JunoFramework/远程内容/热更构建（当前平台）</code>）：变了的进 <code>Patch_&lt;原分组名&gt;</code>；写 <code>patch_manifest.json</code>；登录前按清单下载、校验、激活；失败回退旧版本；上传顺序「新包 → manifest → catalog」。</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>菜单与配置速查</h2>
+  <ul>
+    <li><strong>检查</strong>：<code>JunoFramework/检查/Key 和分组校验</code>、<code>重复打包</code>、<code>资源完备矩阵</code>、<code>稳定资源路径清单</code>、<code>依赖报告（组级近似）</code> / <code>依赖报告（构建产物）</code>。</li>
+    <li><strong>资源</strong>：<code>JunoFramework/资源/重新生成 Key 常量</code>、<code>已加载资源窗口</code>（查泄漏）、<code>恢复图集整理越界改动</code>。</li>
+    <li><strong>远程内容</strong>：<code>JunoFramework/远程内容/分组套用本地远程模板</code>、<code>热更构建（当前平台）</code>。</li>
+    <li><strong>配置</strong>：分组 <code>client/Assets/AddressableAssetsData/AssetGroups/</code>；label / profile <code>AddressableAssetSettings.asset</code>；模板 <code>AssetGroupTemplates/</code>；规矩 <code>Editor/Groups/AssetConventions.cs</code>；常驻层 / 按需层与产品分发 <code>ProjectSettings/JunoFrameworkModules.json</code>；阈值 <code>Game/SystemSettings.cs</code>；签名公钥 <code>ProjectSettings/JunoFrameworkContentSigning.json</code>。</li>
+    <li><strong>日志标签</strong>：<code>[AssetKeys]</code>、<code>[Scene]</code>、<code>[Preload]</code>、<code>[Pool]</code>、<code>[Remote]</code>、<code>[Patch]</code> / <code>[HotUpdate]</code>、<code>[Code]</code>。</li>
+  </ul>
+
+  <h2>通用知识清单（与引擎无关的做法）</h2>
+  <ol>
+    <li><strong>地址寻址</strong>：业务只认稳定主键，由清单解析到实际位置；不写死文件路径。</li>
+    <li><strong>分组即边界</strong>：打包、下载、卸载、更新的单位；同组资源共同进退。</li>
+    <li><strong>清单驱动</strong>：内容变化 = 新清单 + 变化的包；包名带内容 hash（长期缓存友好）。</li>
+    <li><strong>标签与分组正交</strong>：标签做批量处理（预下载 / 预加载），不决定打包。</li>
+    <li><strong>依赖显式化</strong>：被引用者随引用者走；跨组共享要提到共享组，否则重复打包。</li>
+    <li><strong>句柄 + 引用计数</strong>：拿到句柄就要有释放；作用域把一批资源捆在一起释放。</li>
+    <li><strong>远端 + 缓存 + 回退</strong>：检查更新、按需下载、重试、旧版保底、失败回退。</li>
+    <li><strong>只把运行时才决定的东西做成「按地址加载」</strong>：静态引用跟着引用者走；动态的才单独分组。</li>
+  </ol>
+
+  <h2>Unity / Addressables 专属（不是框架概念）</h2>
+  <ul>
+    <li>Addressables Group 的设置：Local / Remote 模板、Profile 的 BuildPath / LoadPath、Pack Together / By Label / Separately、CRC、缓存清理策略。</li>
+    <li>Inspector 里的 <code>AssetReference</code> 等拖拽引用类型。</li>
+    <li>Addressables API：<code>Addressables.LoadAssetAsync</code>、<code>LoadContentCatalogAsync</code>、<code>ContentCatalogData</code>。</li>
+    <li>JunoFramework 的封装与补丁：<code>IAssetManager</code> / <code>AssetScope</code> / <code>AssetHandle&lt;T&gt;</code>、热更程序集类型在 catalog 里记为 <code>System.Object</code> 的加载回退、HybridCLR 把热更 DLL 放进 <code>Code</code> 分组。</li>
+  </ul>
+
+  <div class="source">
+    <h2>一手来源</h2>
+    <ul>
+      <li>JunoFramework：<code>docs/architecture.md</code> §3（资源管理）、§3.4（分发方式）；<code>docs/manual.md</code> §4.3（加资源、新建分组）、§6.3（发一次热更）、§6.4（正式发布）</li>
+      <li>JunoFramework 代码：<code>client/Assets/Scripts/Core/Assets/</code>、<code>client/Assets/Scripts/Core/Pooling/</code>、<code>client/Assets/Scripts/Game/Loading/</code>、<code>client/Assets/Scripts/Game/HotUpdate/</code>、<code>client/Assets/Scripts/Editor/Groups/</code>、<code>client/Assets/Scripts/Editor/Build/</code>、<code>client/Assets/Scripts/Editor/Rules/</code></li>
+      <li><a href="https://docs.unity3d.com/Packages/com.unity.addressables@1.21/manual/AddressableAssetsOverview.html">Unity Addressables 1.21 Manual — Addressables overview</a>（address / label / group / catalog）</li>
+      <li><a href="https://docs.unity3d.com/Packages/com.unity.addressables@1.21/manual/content-update-build-settings.html">Addressables 1.21 — Content update build settings</a>（Update Restriction、Unique Bundle IDs）</li>
+    </ul>
+  </div>
+
+  <footer>JunoFramework 资源加载学习手册 · 速查表</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JunoFramework 框架自己的安卓代码（不是 SDK：SDK 以后换成渠道的，这个留着；docs/platforms.md）。现在只有安卓返回键，
+     不需要权限、不加界面。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.junoframework.platform">
+</manifest>

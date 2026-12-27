@@ -1,0 +1,2 @@
+# 文本文件统一 LF（和客户端仓库一样；仓库不启用 Git LFS，二进制文件由 git 自动识别）
+* text=auto eol=lf

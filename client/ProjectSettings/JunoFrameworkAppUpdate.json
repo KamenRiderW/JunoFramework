@@ -1,0 +1,28 @@
+{
+    "platforms": [
+        {
+            "platform": "StandaloneWindows64",
+            "minVersion": "",
+            "latestVersion": "",
+            "updateUrl": ""
+        },
+        {
+            "platform": "Android",
+            "minVersion": "",
+            "latestVersion": "",
+            "updateUrl": ""
+        },
+        {
+            "platform": "iOS",
+            "minVersion": "",
+            "latestVersion": "",
+            "updateUrl": ""
+        },
+        {
+            "platform": "WebGL",
+            "minVersion": "",
+            "latestVersion": "",
+            "updateUrl": ""
+        }
+    ]
+}

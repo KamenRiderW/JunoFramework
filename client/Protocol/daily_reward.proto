@@ -1,0 +1,48 @@
+// 每日签到（界面功能自动化的试点）。编号段 4000–4999。
+// 服务器说了算：今天能不能领、领的是第几天、发多少金币（表格 DailyReward.TbDailyReward，金币只给服务器）。
+// 换天由服务器到点推全量（PlayerSync，原因 TIME_SWITCH），客户端不按倒计时自己换。
+syntax = "proto3";
+
+package junoframework.daily_reward;
+
+option csharp_namespace = "JunoFramework.Protocol.DailyReward";
+option (junoframework.msg_id_base) = 4000;
+
+import "options.proto";
+
+// 签到的状态：玩家数据里签到那一份（PlayerData.modules），回复里也带。服务器按"现在是哪天"算好。
+message DailyRewardData {
+  option (junoframework.msg_id) = 4001;
+  int32 claimed_days = 1;    // 这一轮已经领了几天（0–N；一轮领完、到了新的一天时是 0）
+  bool claimed_today = 2;    // 今天领过了
+  int64 ms_until_reset = 3;  // 离下一次换天还有多少毫秒（客户端按本机的单调时钟往下数，到 0 时等服务器推）
+}
+
+// 领今天的。回 DailyRewardReply。
+message ClaimDailyReward {
+  option (junoframework.msg_id) = 4002;
+}
+
+enum DailyRewardResult {
+  DAILY_REWARD_RESULT_OK = 0;
+  DAILY_REWARD_RESULT_NOT_LOGGED_IN = 1;
+  DAILY_REWARD_RESULT_ALREADY_CLAIMED = 2;
+  DAILY_REWARD_RESULT_FAILED = 3; // 发不了（金币超出上限这类；先查、什么都没改）
+}
+
+enum DailyRewardCause {
+  DAILY_REWARD_CAUSE_UNSPECIFIED = 0;
+  DAILY_REWARD_CAUSE_CLAIM = 1;
+  DAILY_REWARD_CAUSE_DEV = 2; // 开发指令（daily-reset），服务器主动推送
+}
+
+// 领取的结果（请求的回复；开发指令改的是推送，请求编号 0）。
+message DailyRewardReply {
+  option (junoframework.msg_id) = 4003;
+  DailyRewardResult result = 1;
+  DailyRewardCause cause = 2;
+  DailyRewardData data = 3; // 处理以后的状态（成功、已经领过、开发指令都带）
+  int32 day = 4;            // 这次领的是第几天（成功时）
+  int64 gold = 5;           // 发了多少金币（成功时；金币的变化另外由成长推，原因 GRANT）
+  string message = 6;       // 给开发者看
+}

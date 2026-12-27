@@ -1,0 +1,30 @@
+{
+    "name": "JunoFramework.Gameplay",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Hot",
+        "JunoFramework.Game.Contracts",
+        "JunoFramework.Gameplay.Service",
+        "JunoFramework.Core.Assets",
+        "JunoFramework.Core.Events",
+        "JunoFramework.Core.Pooling",
+        "UniTask",
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "Luban.Runtime",
+        "JunoFramework.Shared"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || JUNOFRAMEWORK_MODULE_GAME_GAMEPLAY"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

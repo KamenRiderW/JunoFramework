@@ -1,0 +1,552 @@
+{
+  "schemaVersion": 2,
+  "modules": [
+    {
+      "id": "game-services",
+      "displayName": "游戏服务与界面",
+      "assemblies": [
+        "JunoFramework.Gameplay.Service"
+      ],
+      "hotAssemblies": [
+        "JunoFramework.Gameplay.Service"
+      ],
+      "residentGroups": [
+        "UI"
+      ],
+      "providesCapabilities": [
+        "HotUpdate"
+      ],
+      "requires": [
+        "core",
+        "protocol",
+        "tables"
+      ]
+    },
+    {
+      "id": "game-gameplay",
+      "displayName": "游戏玩法",
+      "assemblies": [
+        "JunoFramework.Gameplay"
+      ],
+      "hotAssemblies": [
+        "JunoFramework.Gameplay"
+      ],
+      "onDemandGroups": [
+        "Scene_TargetPractice"
+      ],
+      "requires": [
+        "core",
+        "protocol",
+        "tables",
+        "game-services"
+      ]
+    },
+    {
+      "id": "game-scenes",
+      "displayName": "登录与主场景分组",
+      "residentGroups": [
+        "Scene_Login",
+        "Scene_Main"
+      ],
+      "providesCapabilities": [
+        "RemoteContent",
+        "MainSceneContent"
+      ],
+      "requires": [
+        "core"
+      ],
+      "l3Strip": true
+    },
+    {
+      "id": "game-tests",
+      "displayName": "游戏测试",
+      "assemblies": [
+        "JunoFramework.Tests.Gameplay"
+      ],
+      "hotAssemblies": [
+        "JunoFramework.Tests.Gameplay"
+      ],
+      "tests": [
+        "JunoFramework.Tests.Gameplay"
+      ],
+      "requires": [
+        "core",
+        "dev",
+        "protocol",
+        "tables",
+        "tests-framework",
+        "game-services",
+        "game-gameplay"
+      ],
+      "testOnly": true,
+      "l3Strip": true
+    },
+    {
+      "id": "game-app-update",
+      "displayName": "应用更新",
+      "assemblies": [
+        "JunoFramework.Game.AppUpdate"
+      ],
+      "probeAssemblies": [
+        "JunoFramework.Game.AppUpdate"
+      ],
+      "probeNamespaces": [],
+      "probeTypes": [
+        "JunoFramework.Game.AppUpdate",
+        "JunoFramework.Game.AppVersion",
+        "JunoFramework.Game.AppVersionPolicy"
+      ],
+      "nativePlugins": [
+        {
+          "path": "Assets/Plugins/WebGL/JunoFrameworkAppUpdate.jslib",
+          "platforms": [
+            "WebGL"
+          ]
+        }
+      ],
+      "requires": [
+        "core"
+      ]
+    },
+    {
+      "id": "game-native",
+      "displayName": "平台原生库",
+      "nativePlugins": [
+        {
+          "path": "Assets/Plugins/Android/JunoFrameworkPlatform.androidlib",
+          "platforms": [
+            "Android"
+          ]
+        },
+        {
+          "path": "Assets/Plugins/Android/JunoFrameworkSdk.androidlib",
+          "platforms": [
+            "Android"
+          ]
+        },
+        {
+          "path": "Assets/Plugins/iOS/JunoFrameworkSdk.mm",
+          "platforms": [
+            "iOS"
+          ]
+        }
+      ],
+      "platforms": [
+        "Android",
+        "iOS"
+      ],
+      "requires": [
+        "core"
+      ]
+    },
+    {
+      "id": "game-net-transport",
+      "displayName": "WebGL 网络传输",
+      "nativePlugins": [
+        {
+          "path": "Assets/Plugins/WebGL/JunoFrameworkSocket.jslib",
+          "platforms": [
+            "WebGL"
+          ]
+        }
+      ],
+      "platforms": [
+        "WebGL"
+      ],
+      "requires": [
+        "core",
+        "protocol"
+      ]
+    },
+    {
+      "id": "game-login",
+      "displayName": "登录",
+      "assemblies": [
+        "JunoFramework.Game.Login"
+      ],
+      "hotAssemblies": [
+        "JunoFramework.Game.Login"
+      ],
+      "probeAssemblies": [
+        "JunoFramework.Game.Login"
+      ],
+      "probeNamespaces": [],
+      "probeTypes": [
+        "JunoFramework.Game.Login.NetLoginService",
+        "JunoFramework.Game.Login.NativeLoginSdk",
+        "JunoFramework.Game.Login.PlayerDataFeed"
+      ],
+      "providesCapabilities": [
+        "Server"
+      ],
+      "requires": [
+        "core",
+        "protocol",
+        "tables",
+        "game-services"
+      ]
+    },
+    {
+      "id": "game-net",
+      "displayName": "网络",
+      "assemblies": [
+        "JunoFramework.Game.Net"
+      ],
+      "hotAssemblies": [
+        "JunoFramework.Game.Net",
+        "JunoFramework.Tests.Framework.Net"
+      ],
+      "probeAssemblies": [
+        "JunoFramework.Game.Net"
+      ],
+      "probeNamespaces": [],
+      "probeTypes": [
+        "JunoFramework.Game.Net.GameConnection",
+        "JunoFramework.Game.Net.ConnectionWatcher",
+        "JunoFramework.Game.Net.GameConnectionRunner"
+      ],
+      "tests": [
+        "JunoFramework.Tests.Framework.Net"
+      ],
+      "providesCapabilities": [
+        "Server"
+      ],
+      "requires": [
+        "core",
+        "protocol",
+        "tables",
+        "game-services"
+      ]
+    },
+    {
+      "id": "game-ads",
+      "displayName": "广告",
+      "assemblies": [
+        "JunoFramework.Game.Ads"
+      ],
+      "hotAssemblies": [
+        "JunoFramework.Game.Ads"
+      ],
+      "probeAssemblies": [
+        "JunoFramework.Game.Ads"
+      ],
+      "probeNamespaces": [],
+      "probeTypes": [
+        "JunoFramework.Game.Ads.NativeAdService"
+      ],
+      "platforms": [
+        "Android"
+      ],
+      "requires": [
+        "core"
+      ]
+    }
+  ],
+  "products": [
+    {
+      "id": "offline-windows",
+      "platform": "StandaloneWindows64",
+      "scriptingBackend": "Mono",
+      "distribution": "Standalone",
+      "update": "None",
+      "offlineGameplay": true,
+      "testProfile": "FrameworkOnly",
+      "modules": [
+        "protocol",
+        "tables",
+        "dev",
+        "tests-framework",
+        "game-services",
+        "game-gameplay"
+      ],
+      "capabilities": [],
+      "expectedSkip": [
+        "[AudioSmokeTest]",
+        "[HotUpdateFlowSmokeTest]",
+        "[NetSmokeTest]",
+        "[RemoteContentSmokeTest]",
+        "[ScreenSmokeTest]"
+      ]
+    },
+    {
+      "id": "online-windows",
+      "platform": "StandaloneWindows64",
+      "scriptingBackend": "Mono",
+      "distribution": "Standalone",
+      "update": "Resources",
+      "offlineGameplay": false,
+      "testProfile": "Full",
+      "modules": [
+        "protocol",
+        "tables",
+        "dev",
+        "tests-framework",
+        "game-services",
+        "game-gameplay",
+        "game-tests",
+        "game-scenes",
+        "game-app-update",
+        "game-login",
+        "game-net"
+      ],
+      "capabilities": [
+        "Server",
+        "RemoteContent",
+        "HotUpdate",
+        "MainSceneContent"
+      ],
+      "expectedSkip": []
+    },
+    {
+      "id": "test-windows-web",
+      "platform": "StandaloneWindows64",
+      "scriptingBackend": "Mono",
+      "distribution": "Web",
+      "update": "Resources",
+      "offlineGameplay": false,
+      "testProfile": "Full",
+      "modules": [
+        "protocol",
+        "tables",
+        "dev",
+        "tests-framework",
+        "game-services",
+        "game-gameplay",
+        "game-tests",
+        "game-scenes",
+        "game-app-update",
+        "game-login",
+        "game-net"
+      ],
+      "capabilities": [
+        "Server",
+        "RemoteContent",
+        "HotUpdate",
+        "MainSceneContent"
+      ],
+      "expectedSkip": []
+    },
+    {
+      "id": "online-android",
+      "platform": "Android",
+      "scriptingBackend": "IL2CPP",
+      "distribution": "Mobile",
+      "update": "CodeAndResources",
+      "offlineGameplay": false,
+      "testProfile": "Full",
+      "modules": [
+        "protocol",
+        "tables",
+        "dev",
+        "tests-framework",
+        "game-services",
+        "game-gameplay",
+        "game-tests",
+        "game-scenes",
+        "game-app-update",
+        "game-login",
+        "game-net",
+        "game-native",
+        "game-ads"
+      ],
+      "capabilities": [
+        "Server",
+        "RemoteContent",
+        "HotUpdate",
+        "MainSceneContent"
+      ],
+      "expectedSkip": []
+    },
+    {
+      "id": "online-webgl",
+      "platform": "WebGL",
+      "scriptingBackend": "IL2CPP",
+      "distribution": "Web",
+      "update": "CodeAndResources",
+      "offlineGameplay": false,
+      "testProfile": "Full",
+      "modules": [
+        "protocol",
+        "tables",
+        "dev",
+        "tests-framework",
+        "game-services",
+        "game-gameplay",
+        "game-tests",
+        "game-scenes",
+        "game-app-update",
+        "game-login",
+        "game-net",
+        "game-net-transport"
+      ],
+      "capabilities": [
+        "Server",
+        "RemoteContent",
+        "HotUpdate",
+        "MainSceneContent"
+      ],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-appupdate-off",
+      "platform": "StandaloneWindows64",
+      "scriptingBackend": "Mono",
+      "distribution": "Standalone",
+      "update": "None",
+      "offlineGameplay": true,
+      "testProfile": "FrameworkOnly",
+      "modules": [],
+      "capabilities": [],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-appupdate-on",
+      "platform": "StandaloneWindows64",
+      "scriptingBackend": "Mono",
+      "distribution": "Standalone",
+      "update": "None",
+      "offlineGameplay": true,
+      "testProfile": "FrameworkOnly",
+      "modules": [
+        "game-app-update"
+      ],
+      "capabilities": [],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-appupdate-webgl-off",
+      "platform": "WebGL",
+      "scriptingBackend": "IL2CPP",
+      "distribution": "Web",
+      "update": "Resources",
+      "offlineGameplay": false,
+      "testProfile": "FrameworkOnly",
+      "modules": [],
+      "capabilities": [],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-appupdate-webgl-on",
+      "platform": "WebGL",
+      "scriptingBackend": "IL2CPP",
+      "distribution": "Web",
+      "update": "Resources",
+      "offlineGameplay": false,
+      "testProfile": "FrameworkOnly",
+      "modules": [
+        "game-app-update"
+      ],
+      "capabilities": [],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-login-only",
+      "platform": "StandaloneWindows64",
+      "scriptingBackend": "Mono",
+      "distribution": "Standalone",
+      "update": "None",
+      "offlineGameplay": false,
+      "testProfile": "FrameworkOnly",
+      "modules": [
+        "protocol",
+        "tables",
+        "game-services",
+        "game-login"
+      ],
+      "capabilities": [
+        "Server"
+      ],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-net-only",
+      "platform": "StandaloneWindows64",
+      "scriptingBackend": "Mono",
+      "distribution": "Standalone",
+      "update": "None",
+      "offlineGameplay": false,
+      "testProfile": "FrameworkOnly",
+      "modules": [
+        "protocol",
+        "tables",
+        "game-services",
+        "game-net"
+      ],
+      "capabilities": [
+        "Server"
+      ],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-ads-off",
+      "platform": "Android",
+      "scriptingBackend": "Mono",
+      "distribution": "Mobile",
+      "update": "Resources",
+      "offlineGameplay": false,
+      "testProfile": "FrameworkOnly",
+      "modules": [],
+      "capabilities": [],
+      "expectedSkip": []
+    },
+    {
+      "id": "l2-ads-on",
+      "platform": "Android",
+      "scriptingBackend": "Mono",
+      "distribution": "Mobile",
+      "update": "Resources",
+      "offlineGameplay": false,
+      "testProfile": "FrameworkOnly",
+      "modules": [
+        "game-ads"
+      ],
+      "capabilities": [],
+      "expectedSkip": []
+    }
+  ],
+  "developmentProducts": [
+    "offline-windows",
+    "online-windows",
+    "online-android",
+    "online-webgl"
+  ],
+  "hotOrder": [
+    {
+      "name": "JunoFramework.Gameplay.Service",
+      "devOnly": false
+    },
+    {
+      "name": "JunoFramework.Gameplay",
+      "devOnly": false
+    },
+    {
+      "name": "JunoFramework.Game.Net",
+      "devOnly": false
+    },
+    {
+      "name": "JunoFramework.Game.Login",
+      "devOnly": false
+    },
+    {
+      "name": "JunoFramework.Tests.Framework.Net",
+      "devOnly": true
+    },
+    {
+      "name": "JunoFramework.Tests.Gameplay",
+      "devOnly": true
+    },
+    {
+      "name": "JunoFramework.Game.Ads",
+      "devOnly": false
+    }
+  ],
+  "codeRules": {
+    "protocolFreeAssemblies": [
+      "JunoFramework.Gameplay"
+    ],
+    "gameLayerFolder": "Assets/Scripts/Gameplay/",
+    "gameLayerUntilSplit": [
+      "JunoFramework.Tests.Gameplay"
+    ]
+  }
+}

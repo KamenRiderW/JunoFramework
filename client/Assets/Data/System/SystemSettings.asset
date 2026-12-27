@@ -1,0 +1,83 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5f1a2e150fef96469554dd4689bce54, type: 3}
+  m_Name: SystemSettings
+  m_EditorClassIdentifier: 
+  _catalogTimeBudgetSeconds: 5
+  _catalogRetryDelays:
+  - 1
+  - 2
+  _downloadRetryDelays:
+  - 2
+  - 5
+  _mobileDataAskMb: 50
+  _fullDownloadBatchBundles: 8
+  _fullDownloadBatchMb: 8
+  _mobileDataCheckSeconds: 0.5
+  _cacheReadyTimeoutSeconds: 5
+  _defaultFrameRate: 60
+  _screenMode: 0
+  _nonPhoneAspectBelow: 1.7
+  _portraitMaxAspect: {x: 9, y: 16}
+  _landscapeWindowSizes:
+  - {x: 1280, y: 720}
+  - {x: 1600, y: 900}
+  - {x: 1920, y: 1080}
+  - {x: 2560, y: 1440}
+  _portraitWindowSizes:
+  - {x: 450, y: 800}
+  - {x: 540, y: 960}
+  - {x: 720, y: 1280}
+  - {x: 900, y: 1600}
+  _windowHeightMargin: 80
+  _quality: {fileID: 11400000, guid: ce72282773e30384ca1b1e192213f869, type: 2}
+  _dragThresholdMillimeters: 2
+  _uiOpeningIndicatorDelaySeconds: 0.5
+  _defaultMusicVolume: 0.8
+  _defaultSoundVolume: 1
+  _uiVoices: 6
+  _sfxVoices: 16
+  _loopVoices: 6
+  _ambienceVoices: 2
+  _loopFadeSeconds: 0.2
+  _loopSwitchMargin: 0.2
+  _musicFadeSeconds: 1
+  _sceneMusicFadeOutSeconds: 0.3
+  _languages:
+  - zh
+  - en
+  _fallbackLanguage: en
+  _systemLanguages:
+  - _system: 40
+    _language: zh
+  - _system: 41
+    _language: zh
+  - _system: 6
+    _language: zh
+  _serverUrl: ws://127.0.0.1:59339/ws
+  _connectTimeoutSeconds: 10
+  _heartbeatIntervalSeconds: 10
+  _heartbeatTimeoutSeconds: 20
+  _requestTimeoutSeconds: 10
+  _reconnectDelays:
+  - 1
+  - 2
+  - 4
+  - 8
+  _reconnectGiveUpSeconds: 30
+  _resumeCheckSeconds: 3
+  _loginTimeoutSeconds: 15
+  _reconnectOverlayDelaySeconds: 1
+  _sdkServerUrl: http://127.0.0.1:59339/sdk
+  _sdkTimeoutSeconds: 10
+  _sdkServerId: 1
+  _sdkServerName: JunoFramework

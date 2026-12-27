@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI_Loading
+  m_EditorClassIdentifier: 
+  m_GroupName: UI_Loading
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 8a7f88d0e38136248a8afdda4a6313c0
+  m_SerializeEntries:
+  - m_GUID: 661afa96d1fec624799f06612850a246
+    m_Address: UI/Atlas/UILoading
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f9823ffde1d30c143ae5438d603067e0
+    m_Address: UI/LoadingView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: cbb5a3ce17da9f047bcc5f867d6a972b, type: 2}
+    - {fileID: 11400000, guid: 83d9850de4420d143852fa6b00b8b45a, type: 2}

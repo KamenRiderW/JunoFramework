@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Scene_Main
+  m_EditorClassIdentifier: 
+  m_GroupName: Scene_Main
+  m_Data:
+    m_SerializedData: []
+  m_GUID: e0d222f5858b9cc409d01496af27f913
+  m_SerializeEntries:
+  - m_GUID: 98cad5aeaa4067b4bb9720f8d382e88d
+    m_Address: Scene/Main
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Main
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9b062315f4d43844d82352a858d593d8
+    m_Address: UI/Atlas/SceneMain
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9bdd6e5826865c7449b9404044e427c3
+    m_Address: Config/MainEntries
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Main
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f84cce13a4bf52d4795d9e282333d876
+    m_Address: UI/MainHud
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Main
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: fdfcc71203259aa4bad659072d2ed81b, type: 2}
+    - {fileID: 11400000, guid: c74e6cb33c22c444b8ae47166941d0f7, type: 2}

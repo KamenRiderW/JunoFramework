@@ -1,0 +1,260 @@
+{
+    "languages": [
+        "zh",
+        "en"
+    ],
+    "rows": [
+        {
+            "key": "Boot.Checking",
+            "texts": [
+                "正在检查更新",
+                "Checking for updates"
+            ]
+        },
+        {
+            "key": "Boot.CheckingRetry",
+            "texts": [
+                "正在检查更新（重试 {retry}/{retries}）",
+                "Checking updates ({retry}/{retries})"
+            ]
+        },
+        {
+            "key": "Boot.ContentError",
+            "texts": [
+                "游戏数据下载失败。",
+                "Failed to download game data."
+            ]
+        },
+        {
+            "key": "Boot.Download",
+            "texts": [
+                "下载",
+                "Download"
+            ]
+        },
+        {
+            "key": "Boot.Downloading",
+            "texts": [
+                "正在下载 {done} / {total}",
+                "Downloading {done} / {total}"
+            ]
+        },
+        {
+            "key": "Boot.InitFailedApp",
+            "texts": [
+                "初始化失败，请重启应用。",
+                "Initialization failed. Please restart the app."
+            ]
+        },
+        {
+            "key": "Boot.InitFailedWeb",
+            "texts": [
+                "初始化失败，请刷新页面。",
+                "Initialization failed. Please reload the page."
+            ]
+        },
+        {
+            "key": "Boot.Initializing",
+            "texts": [
+                "正在初始化",
+                "Initializing"
+            ]
+        },
+        {
+            "key": "Boot.Later",
+            "texts": [
+                "以后再说",
+                "Later"
+            ]
+        },
+        {
+            "key": "Boot.LoadingAssets",
+            "texts": [
+                "正在加载资源",
+                "Loading assets"
+            ]
+        },
+        {
+            "key": "Boot.LoadingScene",
+            "texts": [
+                "正在加载场景",
+                "Loading scene"
+            ]
+        },
+        {
+            "key": "Boot.MobileDataPrompt",
+            "texts": [
+                "将使用手机流量下载 {size} 游戏数据。",
+                "{size} of game data will be downloaded over mobile data."
+            ]
+        },
+        {
+            "key": "Boot.NetworkError",
+            "texts": [
+                "网络错误，请检查网络连接。",
+                "Network error. Please check your connection."
+            ]
+        },
+        {
+            "key": "Boot.NetworkRetrying",
+            "texts": [
+                "网络错误，正在重试（{retry}/{retries}）",
+                "Network error, retry {retry}/{retries}"
+            ]
+        },
+        {
+            "key": "Boot.Ok",
+            "texts": [
+                "确定",
+                "OK"
+            ]
+        },
+        {
+            "key": "Boot.PatchContinueOld",
+            "texts": [
+                "用旧版本继续",
+                "Continue with the old version"
+            ]
+        },
+        {
+            "key": "Boot.PatchFailed",
+            "texts": [
+                "更新失败，可以重试或用旧版本继续。",
+                "The update failed. You can retry or continue with the old version."
+            ]
+        },
+        {
+            "key": "Boot.PatchMobileAsk",
+            "texts": [
+                "已切换到手机流量，还要下载 {size}。要继续吗？",
+                "Switched to mobile data; {size} still to download. Continue?"
+            ]
+        },
+        {
+            "key": "Boot.PatchMobileContinue",
+            "texts": [
+                "继续用手机流量",
+                "Continue with mobile data"
+            ]
+        },
+        {
+            "key": "Boot.PatchMobileStop",
+            "texts": [
+                "不用流量",
+                "Don't use mobile data"
+            ]
+        },
+        {
+            "key": "Boot.PatchNotice",
+            "texts": [
+                "需要下载 {size} 的游戏更新。",
+                "{size} of game update needs to be downloaded."
+            ]
+        },
+        {
+            "key": "Boot.PatchNoticeMobile",
+            "texts": [
+                "当前使用手机流量，约 {size}。",
+                "You are using mobile data, about {size}."
+            ]
+        },
+        {
+            "key": "Boot.PatchStorageFull",
+            "texts": [
+                "存储空间不足，请清理后重试。",
+                "Not enough storage space. Please free some space and try again."
+            ]
+        },
+        {
+            "key": "Boot.PatchWebEstimate",
+            "texts": [
+                "估算，缓存可用时实际更少。",
+                "Estimated; less if some content is already cached."
+            ]
+        },
+        {
+            "key": "Boot.PatchWebNetworkNote",
+            "texts": [
+                "可能使用网络流量。",
+                "May use network data."
+            ]
+        },
+        {
+            "key": "Boot.Preparing",
+            "texts": [
+                "正在准备",
+                "Preparing"
+            ]
+        },
+        {
+            "key": "Boot.Reload",
+            "texts": [
+                "刷新页面",
+                "Reload"
+            ]
+        },
+        {
+            "key": "Boot.Retry",
+            "texts": [
+                "重试",
+                "Retry"
+            ]
+        },
+        {
+            "key": "Boot.Retrying",
+            "texts": [
+                "正在重试",
+                "Retrying"
+            ]
+        },
+        {
+            "key": "Boot.RotateDevice",
+            "texts": [
+                "请把设备横过来。",
+                "Please rotate your device\nto landscape."
+            ]
+        },
+        {
+            "key": "Boot.StorageError",
+            "texts": [
+                "存储空间不足。",
+                "Not enough storage space."
+            ]
+        },
+        {
+            "key": "Boot.Update",
+            "texts": [
+                "去更新",
+                "Update"
+            ]
+        },
+        {
+            "key": "Boot.UpdateAvailable",
+            "texts": [
+                "发现新版本，建议更新。",
+                "A new version is available."
+            ]
+        },
+        {
+            "key": "Boot.UpdateAvailableWeb",
+            "texts": [
+                "发现新版本，刷新页面即可更新。",
+                "A new version is available. Reload the page to update."
+            ]
+        },
+        {
+            "key": "Boot.UpdateRequired",
+            "texts": [
+                "发现新版本，请更新后再进入游戏。",
+                "A new version is available. Please update to continue."
+            ]
+        },
+        {
+            "key": "Boot.UpdateRequiredWeb",
+            "texts": [
+                "发现新版本，请刷新页面。",
+                "A new version is available. Please reload the page."
+            ]
+        }
+    ]
+}

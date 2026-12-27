@@ -1,0 +1,19 @@
+// 协议的公共定义。转换和检查：菜单 JunoFramework/服务器/转换协议、JunoFramework/检查/协议规矩。
+syntax = "proto3";
+
+package junoframework;
+
+option csharp_namespace = "JunoFramework.Protocol";
+
+import "google/protobuf/descriptor.proto";
+
+extend google.protobuf.FileOptions {
+  // 这个文件的消息编号段的起点：1000 的整数倍，各文件不重复；文件里的编号都在 [起点, 起点 + 999] 里（0 段从 1 开始）。
+  uint32 msg_id_base = 50002;
+}
+
+extend google.protobuf.MessageOptions {
+  // 消息编号：在线上单独传的每条消息都要写，客户端、服务器靠它认出消息的类型；业务模块放进玩家数据的那份（PlayerData.modules）也要写，按它分发。
+  // 写了就不能改，删掉的消息编号也不再用。
+  uint32 msg_id = 50001;
+}

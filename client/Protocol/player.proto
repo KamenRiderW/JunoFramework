@@ -1,0 +1,39 @@
+// 玩家数据。编号段 2000–2999。
+syntax = "proto3";
+
+package junoframework.player;
+
+option csharp_namespace = "JunoFramework.Protocol.Player";
+option (junoframework.msg_id_base) = 2000;
+
+import "options.proto";
+
+// 玩家数据：登录成功时带下来；服务器推的全量（PlayerSync，见下）也是它。
+// 框架只认玩家本身的字段；各业务模块的那份放在 modules 里，按模块数据消息的编号分发（客户端 PlayerDataFeed，
+// 服务器 PlayerModule.AddDataPart，两边共用 PlayerDataParts）。模块数据的消息在模块自己的协议文件里，要写 msg_id。
+message PlayerData {
+  int64 player_id = 1;
+  string account = 2;     // 登录用的账号（SDK 账号是 "渠道:用户 ID"）
+  string name = 3;
+  int32 login_count = 4;  // 累计登录次数（含这一次）
+  bool is_new_player = 5; // 这次登录时新建的角色
+  reserved 6;             // 原来的 growth（成长那份现在是 growth.proto 的 GrowthData，放在 modules 里）；服务器存着旧编码的回复，不能复用
+  reserved "growth";
+  map<uint32, bytes> modules = 7; // 各业务模块的那份：模块数据消息的编号（msg_id）→ 它序列化后的内容
+}
+
+// 服务器为什么推全量。
+enum PlayerSyncReason {
+  PLAYER_SYNC_REASON_UNSPECIFIED = 0;
+  PLAYER_SYNC_REASON_RESUMED = 1;     // 恢复会话后
+  PLAYER_SYNC_REASON_REPLAYED = 2;    // 重发的请求回了缓存的旧回复以后
+  PLAYER_SYNC_REASON_TIME_SWITCH = 3; // 到了换天这类切换时刻（模块登记的，服务器的 ServerTime）
+  PLAYER_SYNC_REASON_DEV_TIME = 4;    // 开发指令拨了服务器的业务时间
+}
+
+// 服务器主动推送：玩家的全部数值。客户端以它为准，按模块分发、全部换成新的。
+message PlayerSync {
+  option (junoframework.msg_id) = 2001;
+  PlayerData player = 1;
+  PlayerSyncReason reason = 2;
+}

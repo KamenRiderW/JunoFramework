@@ -1,0 +1,36 @@
+{
+    "name": "JunoFramework.Editor",
+    "rootNamespace": "JunoFramework.EditorTools",
+    "references": [
+        "Unity.Addressables",
+        "Unity.Addressables.Editor",
+        "Unity.ResourceManager",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "JunoFramework.Game",
+        "JunoFramework.Game.AppUpdate",
+        "JunoFramework.Game.Hot",
+        "JunoFramework.Core.Assets",
+        "JunoFramework.Core.Assets.Editor",
+        "Unity.TextMeshPro",
+        "Unity.InputSystem",
+        "Unity.Cinemachine",
+        "Luban.Runtime",
+        "HybridCLR.Editor",
+        "HybridCLR.Runtime"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll",
+        "dnlib.dll",
+        "Newtonsoft.Json.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

@@ -1,0 +1,103 @@
+{
+  "contentRoots": [],
+  "expected": null,
+  "generated": null,
+  "groups": [
+    {
+      "canonicalGroupSha256": "4d689096f6ec186fb1df7133690ee56a1002717c8b2a7aec2a03997a1bad0d76",
+      "entryCount": 0,
+      "keyCount": 0,
+      "name": "Boot"
+    },
+    {
+      "canonicalGroupSha256": "53b8225a127d4f7dee903d78f698dd252db0d86fee8ffad890c62f5270508a91",
+      "entryCount": 2,
+      "keyCount": 0,
+      "name": "Built In Data"
+    },
+    {
+      "canonicalGroupSha256": "70a6b33a94177efc6ddd5395fffe91fc7dad90882febe9127d801e4c89c12054",
+      "entryCount": 0,
+      "keyCount": 0,
+      "name": "Code"
+    },
+    {
+      "canonicalGroupSha256": "4abe17f575e6f122c468af4425137b7cfe16bb7f7a451d79725093bb27ceb46b",
+      "entryCount": 5,
+      "keyCount": 4,
+      "name": "Common"
+    },
+    {
+      "canonicalGroupSha256": "9a91e033fe0e787b5a8f7ac28ec60d616bc8acd118f90bcc4c8856016b4565d2",
+      "entryCount": 8,
+      "keyCount": 0,
+      "name": "Config"
+    },
+    {
+      "canonicalGroupSha256": "409ec365532a28972c28dd1059a3ccab92f4e7aef0580f5342541800ba6d019e",
+      "entryCount": 0,
+      "keyCount": 0,
+      "name": "Default Local Group"
+    },
+    {
+      "canonicalGroupSha256": "76ea72f94b059e0c4b22ba0359de185807683b551bb3ae03b02d701583ab68a9",
+      "entryCount": 3,
+      "keyCount": 2,
+      "name": "Scene_Login"
+    },
+    {
+      "canonicalGroupSha256": "dc0bcd2318af6f9f1730247e8d00f7ef4c70e9c39ae0382463d733f23fed685a",
+      "entryCount": 4,
+      "keyCount": 3,
+      "name": "Scene_Main"
+    },
+    {
+      "canonicalGroupSha256": "a50ddea4292118e64dff6269791f52cc3805c4edc0830570c3e5bbb598842222",
+      "entryCount": 8,
+      "keyCount": 7,
+      "name": "Scene_TargetPractice"
+    },
+    {
+      "canonicalGroupSha256": "1bac7c6ec6007ee14c0b4e39c77684d45611593fab1a0cf6ab9112cc8549ae78",
+      "entryCount": 6,
+      "keyCount": 6,
+      "name": "Shared_Shaders"
+    },
+    {
+      "canonicalGroupSha256": "5bf39451f74615e2434ebfd2784c61fc0fb2ad3c87ee5eb3929a3a44ce7f7ff1",
+      "entryCount": 19,
+      "keyCount": 19,
+      "name": "Test"
+    },
+    {
+      "canonicalGroupSha256": "97c17b97a71bbf62c0bface0464103ca11cd6df0a71192416010be5aabbc3d85",
+      "entryCount": 4,
+      "keyCount": 3,
+      "name": "UI"
+    },
+    {
+      "canonicalGroupSha256": "0193d695a08475acd842a35bd0cb35087b40d48f6099c42d88c46f250dca5ad1",
+      "entryCount": 5,
+      "keyCount": 4,
+      "name": "UI_Common"
+    },
+    {
+      "canonicalGroupSha256": "6d58937b5a81193dc9ab4ccba44f06b9b0483a15ac8f8262b0a9c2c4f00a4d45",
+      "entryCount": 1,
+      "keyCount": 1,
+      "name": "UI_FontCjk"
+    },
+    {
+      "canonicalGroupSha256": "34c878618931b7d3532465f3cae513a94a85fe6c240de9630a0f22858ea050ce",
+      "entryCount": 2,
+      "keyCount": 1,
+      "name": "UI_Loading"
+    }
+  ],
+  "keys": {
+    "assetKeysSha256": "2900f9bfa64f77083905f5dc8b310c4a685ba754d9a1eef3ec56c4b02bc24168",
+    "assetLabelsSha256": "8c19801de5f12a59e546b805a2e57f860850db8d3c8e5c091203c952ec526466"
+  },
+  "knownMissing": null,
+  "schemaVersion": 1
+}

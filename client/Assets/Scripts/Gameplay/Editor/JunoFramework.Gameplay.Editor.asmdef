@@ -1,0 +1,27 @@
+{
+    "name": "JunoFramework.Gameplay.Editor",
+    "rootNamespace": "JunoFramework.Gameplay.EditorTools",
+    "references": [
+        "JunoFramework.Editor",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Hot",
+        "JunoFramework.Gameplay",
+        "Luban.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI",
+        "Unity.InputSystem"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

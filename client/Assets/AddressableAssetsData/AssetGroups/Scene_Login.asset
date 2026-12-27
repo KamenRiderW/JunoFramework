@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Scene_Login
+  m_EditorClassIdentifier: 
+  m_GroupName: Scene_Login
+  m_Data:
+    m_SerializedData: []
+  m_GUID: d0ef3abd1470cf549bb3851fa7220c41
+  m_SerializeEntries:
+  - m_GUID: 59330beb883332b45969c32fb74083d4
+    m_Address: Scene/Login
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Login
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db1b4e151d3383246b5a306f604657f7
+    m_Address: UI/Atlas/SceneLogin
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ff060f399d512e94d89d6e4a2beb439b
+    m_Address: UI/LoginHud
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Login
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 4b9379c7a1d69d94493389633e00dfee, type: 2}
+    - {fileID: 11400000, guid: 2619a71b293dfdb45aacfd844c2ae421, type: 2}

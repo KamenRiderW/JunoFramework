@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Scene_TargetPractice
+  m_EditorClassIdentifier: 
+  m_GroupName: Scene_TargetPractice
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 5ba2bc91ae4e3974e9c75d46e8eae3dd
+  m_SerializeEntries:
+  - m_GUID: 125e6ecd7771eba44be5f505bed0a3d1
+    m_Address: Char/PracticeTarget
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TargetPractice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3391ead7b6fccca419bb3f85ed55fd4d
+    m_Address: FX/PracticeHit
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TargetPractice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 444eb7b01c300794eb4b7eccbca22ba2
+    m_Address: UI/Atlas/SceneTargetPractice
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 707197630b50ddf43b2c40feca13711b
+    m_Address: FX/PracticeBullet
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TargetPractice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cc5c659e82842e04a9111d8f80103a05
+    m_Address: Scene/TargetPractice
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TargetPractice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 628c58e7d53ca554f9789a7878dc98e9
+    m_Address: UI/GameplayChrome
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TargetPractice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 0c726c1d993ac63c8f4d9ed936c47870
+    m_Address: UI/GameplayPausePanel
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TargetPractice
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: fba50c15a0bb11df2eccb5df721de1bc
+    m_Address: UI/GameplayResultPanel
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TargetPractice
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: b23f9abfa4602834c82c098575157a47, type: 2}
+    - {fileID: 11400000, guid: dd41f703906278f4fa5329a5f102edbf, type: 2}

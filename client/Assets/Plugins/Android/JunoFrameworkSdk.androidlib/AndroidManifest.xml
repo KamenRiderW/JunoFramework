@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JunoFramework 自己的 SDK（docs/platforms.md）。出包时合并进 APK 的清单：
+     - 联网权限（SDK 自己发 HTTP）；
+     - 网络安全配置：只允许对本机（127.0.0.1、localhost，开发用的 SDK 服务器）用明文 HTTP，别的地址照旧只能 HTTPS；
+     - 登录 / 注册界面：不对外（exported=false）、方向跟着游戏（behind）、配置变化不重建（列表和 Unity 自己的 Activity 一样，另加安卓 12 起的
+       fontWeightAdjustment）、软键盘出来时缩小界面。 -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.junoframework.sdk">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <application android:networkSecurityConfig="@xml/junoframework_sdk_network_security">
+        <activity
+            android:name="com.junoframework.sdk.JunoFrameworkSdkActivity"
+            android:exported="false"
+            android:screenOrientation="behind"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|orientation|screenLayout|uiMode|screenSize|smallestScreenSize|fontScale|layoutDirection|density|fontWeightAdjustment"
+            android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

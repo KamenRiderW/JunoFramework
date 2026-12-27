@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 7 课 · 综合复习：一个资源的一生 + 热更 + 框架地图</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <a href="0006-junoframework-map.html">← 第 6 课：JunoFramework 地图</a>
+    <a href="../reference/addressables-junoframework-map.html">速查表 →</a>
+  </div>
+
+  <p class="kicker">第 7 课 · 综合复习与自测 · 约 12 分钟</p>
+  <h1>综合复习：一个资源的一生 + 热更 + 框架地图</h1>
+  <p class="lead">这不是新内容。六节课的概念混在一起：先不翻笔记，用自己的话复述两条主线和 8 个关键概念（点开「自检」对答案），再做一组跨课混合小测（打散、不按课的顺序）。答错的题回看对应小节或速查表。</p>
+
+  <div class="mission-note"><strong>为什么复习</strong>：长期记住靠「费力回忆」——先自己答，再核对答案，比反复读更有效。说得出原理、找得到入口，就算过关。</div>
+
+  <h2>复述 ①：一个资源的一生（从放进分组到释放）</h2>
+  <p>不翻笔记，按顺序说一遍，每步说一句话：</p>
+  <ol>
+    <li><strong>放进分组、起 key</strong>：它叫什么、代码怎么用它？
+      <details><summary>自检</summary><p>key 是 <code>&lt;类别&gt;/&lt;名字&gt;</code> 或 <code>&lt;类别&gt;/&lt;子类&gt;/&lt;名字&gt;</code>（如 <code>Char/PracticeTarget</code>），对应 Addressables 的 Address；业务代码只用生成的 <code>AssetKeys.*</code> 常量（命名空间 <code>JunoFramework.Generated</code>）；发布后尽量不改。</p></details>
+    </li>
+    <li><strong>贴 label</strong>：label 是用来做什么的？打在哪？
+      <details><summary>自检</summary><p>只做批量操作，不标识资源：<code>Preload_&lt;Name&gt;</code> 打在场景文件和该场景要用的资源上；切场景前按它下载、进场景前按它预加载。它和分组是两条正交的轴。</p></details>
+    </li>
+    <li><strong>打包</strong>：分组和资源包是什么关系？有什么规矩？
+      <details><summary>自检</summary><p>分组都是 Pack Together：一个非场景组 = 一个资源包（有场景的组另有一个场景包）。Remote 模板 LZ4 + Append Hash（内容 hash 进文件名）；层 × 分发方式决定进不进安装包；跨组共享依赖提进 <code>Shared_*</code>；构建前 <code>BundleDuplicateCheck</code> 拦重复。</p></details>
+    </li>
+    <li><strong>下载</strong>：什么时候下？下到哪？怎么验证？
+      <details><summary>自检</summary><p>登录前下补丁（<code>patch_manifest.json</code>）；进场景前下基础内容（场景本身 + <code>Preload_</code> label 里的资源 + 依赖，50 MB 流量询问）；下载的 bundle 先写 <code>.part</code>，长度 / SHA-256 校验通过才原子改名到内容寻址缓存 <code>JunoFrameworkContent/files/&lt;sha256&gt;</code>；验签后再用；失败重试 2 次后提示重试。</p></details>
+    </li>
+    <li><strong>加载</strong>：从「要一个 key」到「拿到资源」中间发生了什么？
+      <details><summary>自检</summary><p>经作用域要 key → 资源管理引用数 +1（已在内存就直接给）→ 第一次要时向 Addressables 要：查 catalog、加载资源包和依赖 → 返回 <code>AssetHandle&lt;T&gt;</code>。</p></details>
+    </li>
+    <li><strong>使用</strong>：实例和模板有什么不同？
+      <details><summary>自检</summary><p>加载的资产是模板；实例化出来的物体不归作用域管，要自己销毁或交给池。<code>PrefabPool</code> 挂场景作用域（<code>PrefabPool.CreateAsync(Scope, …)</code>），预热、<code>Get / Release</code>、离开场景前 <code>ReleaseAll()</code>；作用域倒序释放，池先于 Prefab 销毁。</p></details>
+    </li>
+    <li><strong>释放</strong>：什么时候才真正卸掉？
+      <details><summary>自检</summary><p>句柄 <code>Dispose()</code> / 作用域结束 → 引用数 −1 → 减到 0 才告诉 Addressables「不用了」→ 一个资源包里的东西都没人要了，整个包卸掉（缓存文件还在，下次不用重新下载）。</p></details>
+    </li>
+  </ol>
+
+  <h2>复述 ②：一次热更（从发版到玩家拿到补丁）</h2>
+  <ol>
+    <li><strong>发版</strong>：完整构建留下什么？谁签名？
+      <details><summary>自检</summary><p>留下内容状态存档 <code>ContentState/…</code>（以后热更的依据）；正式包的远程内容发布到发布根，由 <code>Tools/content_sign.py sign</code> 签名（<code>content_index_*.json</code> + <code>.sig</code> + <code>release.json</code> 指针，指针最后写）。</p></details>
+    </li>
+    <li><strong>热更构建</strong>：怎么挑出要更新的东西？补丁叫什么？
+      <details><summary>自检</summary><p>和发版存档比；Boot / 随包代码 / 协议等变了就中止；远程组只重打变了的包（Append Hash 新文件名）；进包组里变了的挪进 <code>Patch_&lt;原分组名&gt;</code>（非场景 PackTogether 组同组整包）；写 <code>patch_manifest.json</code>（累计 diff）；重生成 catalog；超过进包内容 30% 警告。</p></details>
+    </li>
+    <li><strong>上传顺序</strong>：谁先谁后？为什么？
+      <details><summary>自检</summary><p>新的包 → <code>patch_manifest.json</code> → catalog；旧包留着给还没更新的客户端。清单先传、catalog 后传时，客户端会按旧 catalog 的 hash 校验清单，判「对不上」并继续用旧内容。</p></details>
+    </li>
+    <li><strong>玩家那边（登录前）</strong>：按顺序说 5 步。
+      <details><summary>自检</summary><p>启动检查 catalog（最多等 5 秒，失败离线继续）→ 读 <code>patch_manifest.json</code> 校验 schema / version / platform / catalogHash / contentHash → 暂存新目录 → 通知窗 → 只下清单里的包 → 写 pending → 加载 / 验证代码 → 备份当前可用版本 → 激活新目录（只换目录）→ 失败重试 2 次后「重试 / 用旧版本继续」→ 第一个场景成功后清旧版本。</p></details>
+    </li>
+    <li><strong>边界</strong>：什么内容能被补丁换掉？
+      <details><summary>自检</summary><p>运行时按地址加载的整 prefab 安全（如 <code>UI/DailyRewardWindow</code>）；场景 / prefab bundle 内部按 CAB 名写死的硬引用不随 catalog 改指——要热更这类资源，入口或数据里存 key，运行时按 key 取再赋值。</p></details>
+    </li>
+    <li><strong>验签</strong>：签名保护什么？失败怎么办？
+      <details><summary>自检</summary><p>签名回答「远程内容是不是发布者签发的」，不加密、不防解包。客户端内置公钥验签、绑定索引；任何不符都在解析 / 注册 / 装载前拒绝（fail closed）；失败只回退已验证旧版本或安装包基线。</p></details>
+    </li>
+  </ol>
+
+  <h2>8 个关键概念 → 在 JunoFramework 里的落点（先回忆，再点开）</h2>
+  <ol>
+    <li><strong>地址寻址</strong>
+      <details><summary>落点</summary><p>key（<code>&lt;类别&gt;/&lt;名字&gt;</code> 或 <code>&lt;类别&gt;/&lt;子类&gt;/&lt;名字&gt;</code>）+ 生成的 <code>AssetKeys</code> 常量（<code>JunoFramework.Generated</code>）；catalog 把 key 解析到资源包；随包代码用 <code>FrameworkKeys</code>。</p></details>
+    </li>
+    <li><strong>分组即边界</strong>
+      <details><summary>落点</summary><p>Group（Pack Together 一组一个资源包，场景组另有场景包）；<code>BundleDuplicateCheck</code> 拦重复依赖；分组分启动层 / 常驻层 / 按需层。</p></details>
+    </li>
+    <li><strong>清单驱动</strong>
+      <details><summary>落点</summary><p>catalog（资源目录）；启动时 <code>RemoteContent</code> 检查远程 catalog 是否变化；热更构建生成新 catalog。</p></details>
+    </li>
+    <li><strong>标签批量处理</strong>
+      <details><summary>落点</summary><p><code>Preload_&lt;Name&gt;</code> / <code>Boot</code>；打在场景文件和该场景要用的资源上；切场景前下载、进场景前预加载；与分组正交。</p></details>
+    </li>
+    <li><strong>依赖显式化</strong>
+      <details><summary>落点</summary><p>跨组共享提进 <code>Shared_*</code>（如 <code>Shared_Shaders</code>）或 <code>Common</code>；<code>BundleDuplicateCheck</code> 与依赖报告菜单查重复 / 跨组依赖。</p></details>
+    </li>
+    <li><strong>句柄 + 引用计数</strong>
+      <details><summary>落点</summary><p><code>AssetHandle&lt;T&gt;</code>（<code>Dispose()</code>）、<code>AssetScope</code>（场景 / 窗口 / 全程作用域、<code>CreateScope</code>）、<code>PrefabPool</code>（挂作用域，<code>ReleaseAll</code>）。</p></details>
+    </li>
+    <li><strong>远端 + 缓存 + 回退</strong>
+      <details><summary>落点</summary><p><code>RemoteContent</code>、<code>FullDownload</code>、内容寻址缓存 <code>JunoFrameworkContent/files/&lt;sha256&gt;</code>、内容签名（<code>content_sign.py</code>、<code>release.json</code>）、回退已验证旧版本或安装包基线。</p></details>
+    </li>
+    <li><strong>按地址加载</strong>
+      <details><summary>落点</summary><p>业务代码用 <code>Services.Assets.LoadAsync&lt;T&gt;(key)</code> / <code>AssetScope.LoadAsync</code>；场景预加载按 <code>Preload_</code> label；不要在场景 / prefab 里写死对要热更资源的直接引用。</p></details>
+    </li>
+  </ol>
+
+  <h2>综合小测（8 题，跨课打散）</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">1. JunoFramework 里 <code>Char/PracticeTarget</code> 这个字符串是什么？</p>
+      <button type="button" class="quiz-opt" data-correct="false">label</button>
+      <button type="button" class="quiz-opt" data-correct="true">key</button>
+      <button type="button" class="quiz-opt" data-correct="false">group</button>
+      <button type="button" class="quiz-opt" data-correct="false">catalog</button>
+      <p class="quiz-explain" hidden>Address（地址）在 JunoFramework 就是 key；label 是批量记号；group 是打包边界；catalog 是清单。（第 1 课）</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">2. 一个资源被贴上 <code>Preload_Main</code> 标签，最准确的意思是？</p>
+      <button type="button" class="quiz-opt" data-correct="false">它会被打进主场景对应的那个分组</button>
+      <button type="button" class="quiz-opt" data-correct="false">它的地址会被改成那个标签的名字</button>
+      <button type="button" class="quiz-opt" data-correct="false">只能在主场景加载别的场景不能用</button>
+      <button type="button" class="quiz-opt" data-correct="true">它属于主场景那一批预加载的资源</button>
+      <p class="quiz-explain" hidden>label 是批量处理的记号：<code>Preload_Main</code> 打在场景文件和该场景要用的资源上；不改变地址，也不决定分组。（第 1 课）</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">3. 一个资源在内存里被两处引用，其中一处先还掉之后会怎样？</p>
+      <button type="button" class="quiz-opt" data-correct="false">引用数不变，资源还留在内存</button>
+      <button type="button" class="quiz-opt" data-correct="false">引用数归零，资源包立刻卸掉</button>
+      <button type="button" class="quiz-opt" data-correct="true">引用数减一，但资源还在内存</button>
+      <button type="button" class="quiz-opt" data-correct="false">引用数加一，资源会重新加载</button>
+      <p class="quiz-explain" hidden>引用数 2 → 1，资源还在内存；引用归零、并且同包里没有别的资源在用时，整个包才卸掉。（第 2 课）</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">4. 成长窗口关掉以后预制体没有卸载，是因为？</p>
+      <button type="button" class="quiz-opt" data-correct="true">场景作用域还占着它一份引用</button>
+      <button type="button" class="quiz-opt" data-correct="false">窗口作用域从来不会释放资源</button>
+      <button type="button" class="quiz-opt" data-correct="false">界面分组的资源包不能卸载掉</button>
+      <button type="button" class="quiz-opt" data-correct="false">预制体本身并不参与引用计数</button>
+      <p class="quiz-explain" hidden>预加载进场景作用域（1）；打开窗口，窗口作用域再要一次（2）；关窗口还回（1），场景作用域仍占着；离开主场景才归零卸包。（第 2 课）</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">5. 一个没标 Addressable 的材质被两个组的资源引用，会怎样？</p>
+      <button type="button" class="quiz-opt" data-correct="true">会在两个资源包里各复制一份</button>
+      <button type="button" class="quiz-opt" data-correct="false">只在最后加载的时候复制一份</button>
+      <button type="button" class="quiz-opt" data-correct="false">合并到一个包里自动去重加载</button>
+      <button type="button" class="quiz-opt" data-correct="false">构建前报错并按规则拦下重复</button>
+      <p class="quiz-explain" hidden>没标 Addressable 的资源被多个组引用，会在每个 bundle 各复制一份；建议挪进 <code>Shared_*</code>；<code>BundleDuplicateCheck</code> 会在构建前发现「去掉 Test 组后同资源还在 ≥2 个包」并中止构建。（第 3 课）</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">6. 同一个常驻层分组从 Windows 单机式切到 WebGL 网页式会怎样？</p>
+      <button type="button" class="quiz-opt" data-correct="false">仍然进包，只是加载路径变了</button>
+      <button type="button" class="quiz-opt" data-correct="true">变成远程，不再随安装包进来</button>
+      <button type="button" class="quiz-opt" data-correct="false">被移进启动层一起跟着包进去</button>
+      <button type="button" class="quiz-opt" data-correct="false">分组设置被改写并存进项目里</button>
+      <p class="quiz-explain" hidden>层 × 分发方式决定进包 / 远程：网页式（A）的常驻层是远程，单机式（C）才进包；项目里分组设置基准是 A 的样子，构建时按产品临时切换并还原。（第 3 课）</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">7. 上传顺序为什么必须是「新包 → patch_manifest.json → catalog」？</p>
+      <button type="button" class="quiz-opt" data-correct="false">否则新目录会找不到它应该指向的包</button>
+      <button type="button" class="quiz-opt" data-correct="false">否则旧客户端会先去下载新的资源包</button>
+      <button type="button" class="quiz-opt" data-correct="true">否则客户端会用旧的目录去校验清单</button>
+      <button type="button" class="quiz-opt" data-correct="false">否则服务器会拒绝接收旧的清单文件</button>
+      <p class="quiz-explain" hidden>清单先传、catalog 后传时，客户端会用服务器上旧 catalog 的 hash 校验清单，判「对不上」并继续用旧内容。（第 4 课）</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">8. 把一个资源从 A 组挪到 B 组，它的 key 需要改吗？</p>
+      <button type="button" class="quiz-opt" data-correct="false">要改，因为地址里必须写分组名</button>
+      <button type="button" class="quiz-opt" data-correct="false">要改，否则编译的时候就报错了</button>
+      <button type="button" class="quiz-opt" data-correct="false">不用改，但是标签也必须跟着改</button>
+      <button type="button" class="quiz-opt" data-correct="true">不用改，因为地址里没有分组名</button>
+      <p class="quiz-explain" hidden>key 里不出现分组名和路径，所以挪分组、改目录不影响业务代码；改的是分组归属，不是 key。（第 1、3 课）</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <h2>六节课回看</h2>
+  <ul>
+    <li><a href="0001-addressables-four-words.html">第 1 课 · 四个词看懂 Addressables</a>（Address / Label / Group / Catalog）</li>
+    <li><a href="0002-life-of-a-resource.html">第 2 课 · 一个资源的一生</a>（引用计数、作用域、对象池）</li>
+    <li><a href="0003-groups-and-packing.html">第 3 课 · 分组与打包边界</a>（层 / 分发方式、模板、Append Hash、重复依赖）</li>
+    <li><a href="0004-hot-update.html">第 4 课 · 热更与内容更新</a>（新目录 + 变了的包、Patch_*、manifest、激活 / 回退）</li>
+    <li><a href="0005-remote-download-and-cache.html">第 5 课 · 远程下载与缓存</a>（下载阶段、重试、流量、缓存、验签）</li>
+    <li><a href="0006-junoframework-map.html">第 6 课 · JunoFramework 的资源加载地图</a>（类、菜单、文件在哪）</li>
+    <li><a href="../reference/addressables-junoframework-map.html">速查表 · Addressables ↔ JunoFramework</a></li>
+  </ul>
+
+  <div class="source">
+    <h2>一手来源</h2>
+    <ul>
+      <li>JunoFramework：<code>docs/architecture.md</code> §3（资源管理）；<code>docs/manual.md</code> §4.3、§6.3、§6.4</li>
+      <li>JunoFramework 代码：<code>client/Assets/Scripts/Core/Assets/</code>、<code>client/Assets/Scripts/Core/Pooling/</code>、<code>client/Assets/Scripts/Game/Loading/</code>、<code>client/Assets/Scripts/Game/HotUpdate/</code>、<code>client/Assets/Scripts/Editor/Groups/</code>、<code>client/Assets/Scripts/Editor/Build/</code></li>
+    </ul>
+  </div>
+
+  <div class="ask"><strong>答错哪题就回看哪课，也可以直接问我。</strong>六节课 + 复习到这里就完整了；以后在工程里遇到资源加载问题，回来翻速查表或直接提问。</div>
+
+  <footer>课程 7 · JunoFramework 资源加载学习手册</footer>
+</main>
+</body>
+</html>

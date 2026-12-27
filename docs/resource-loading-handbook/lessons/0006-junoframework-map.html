@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 6 课 · JunoFramework 的资源加载地图</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <a href="0005-remote-download-and-cache.html">← 第 5 课：远程下载与缓存</a>
+    <a href="../reference/addressables-junoframework-map.html">速查表 →</a>
+  </div>
+
+  <p class="kicker">第 6 课 · 约 8 分钟</p>
+  <h1>JunoFramework 的资源加载地图：类、菜单、文件在哪</h1>
+  <p class="lead">前 5 课把 Addressables 和 JunoFramework 的分组、加载、释放、打包、热更、下载走了一遍。这一课是导航课：遇到资源问题时，去哪看代码、点哪个菜单、改哪份配置。以后在工程里查东西，直接翻这一页。</p>
+
+  <div class="mission-note"><strong>为什么有这一课</strong>：知识点会忘，入口位置记不住最费时间。把「概念」接回「文件与菜单」，以后查问题就不用从零找。</div>
+
+  <h2>热身：回忆第 5 课</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">热身 1. 下载到本机的远程 bundle，验证通过后怎么存？</p>
+      <button type="button" class="quiz-opt" data-correct="false">按原文件名放进安装包目录里</button>
+      <button type="button" class="quiz-opt" data-correct="false">由浏览器缓存自动管理不落盘</button>
+      <button type="button" class="quiz-opt" data-correct="true">写进内容寻址缓存用哈希命名</button>
+      <button type="button" class="quiz-opt" data-correct="false">放内存里等下次进场景再写出</button>
+      <p class="quiz-explain" hidden>先写 <code>.part</code>，长度 / SHA-256 校验通过才原子改名到 <code>JunoFrameworkContent/files/&lt;sha256&gt;</code>。</p>
+    </div>
+    <div class="quiz-q">
+      <p class="q">热身 2. 内容签名和客户端内置公钥解决的是下面哪一类问题？</p>
+      <button type="button" class="quiz-opt" data-correct="false">防止玩家把资源包内容解出来</button>
+      <button type="button" class="quiz-opt" data-correct="false">减小下载文件体积和流量消耗</button>
+      <button type="button" class="quiz-opt" data-correct="false">加快下载速度和失败重试处理</button>
+      <button type="button" class="quiz-opt" data-correct="true">远程内容是不是发布者签发的</button>
+      <p class="quiz-explain" hidden>签名只回答「是不是发布者签发的」，不加密、不防解包。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <h2>代码地图：谁管什么</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>位置</th><th>文件</th><th>管什么</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>资源管理</strong>（随包）<br><code>client/Assets/Scripts/Core/Assets/</code></td>
+        <td><code>AddressablesAssetManager.cs</code>、<code>AssetScope.cs</code>、<code>AssetHandle.cs</code>、<code>IAssetManager.cs</code>、<code>Preload.cs</code>、<code>Download.cs</code>、<code>VerifiedContentCache.cs</code>、<code>VerifiedAssetBundleProvider.cs</code>、<code>Editor/AssetDebugWindow.cs</code></td>
+        <td>引用数 / 加载 / 下载；作用域与预加载；句柄；接口与结果；内容寻址缓存与验签下载；已加载资源窗口</td>
+      </tr>
+      <tr>
+        <td><strong>对象池</strong>（随包）<br><code>client/Assets/Scripts/Core/Pooling/</code></td>
+        <td><code>PrefabPool.cs</code>、<code>PooledEffect.cs</code></td>
+        <td>按 key 预热、复用实例；粒子 / 拖尾 / 动画重置</td>
+      </tr>
+      <tr>
+        <td><strong>用资源管理的框架代码</strong><br><code>client/Assets/Scripts/Game/</code></td>
+        <td><code>Bootstrap.cs</code>、<code>Services.cs</code>、<code>Loading/SceneLoader.cs</code>、<code>Loading/SceneEntry.cs</code>、<code>Loading/RemoteContent.cs</code>、<code>Loading/FullDownload.cs</code>、<code>UI/UiManager.cs</code>、<code>UI/UiFonts.cs</code>、<code>HotUpdate/PatchManifestLoader.cs</code></td>
+        <td>启动、全局服务、换场景与作用域、场景入口、catalog 检查与下载、全部下载、窗口作用域、字体常驻、补丁清单</td>
+      </tr>
+      <tr>
+        <td><strong>常量</strong></td>
+        <td><code>Game/Generated/AssetKeys.cs</code>、<code>Game/Generated/AssetLabels.cs</code>（工具生成，热更）；<code>Game/FrameworkKeys.cs</code>（手写，随包）</td>
+        <td>key / label 常量；随包代码用的手写 key</td>
+      </tr>
+      <tr>
+        <td><strong>编辑器工具</strong>（不进包）<br><code>client/Assets/Scripts/Editor/</code></td>
+        <td><code>Groups/AssetConventions.cs</code>、<code>Groups/AssetKeyValidator.cs</code>、<code>Groups/AssetKeysGenerator.cs</code>、<code>Build/RemoteContentSetup.cs</code>、<code>Rules/BundleDuplicateCheck.cs</code></td>
+        <td>分组 / key / label 规矩；Key 和分组校验；常量生成；模板与远程设置；重复打包检查</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h2>菜单去哪点</h2>
+  <ul>
+    <li><strong><code>JunoFramework/检查/</code></strong>：<code>Key 和分组校验</code>、<code>重复打包</code>、<code>资源完备矩阵</code>、<code>稳定资源路径清单</code>、<code>依赖报告（组级近似）</code> / <code>依赖报告（构建产物）</code>。</li>
+    <li><strong><code>JunoFramework/资源/</code></strong>：<code>重新生成 Key 常量</code>、<code>已加载资源窗口</code>（查泄漏）、<code>恢复图集整理越界改动</code> 等。</li>
+    <li><strong><code>JunoFramework/远程内容/</code></strong>：<code>分组套用本地远程模板</code>、<code>热更构建（当前平台）</code> 等。</li>
+  </ul>
+
+  <h2>配置在哪</h2>
+  <ul>
+    <li><strong>分组</strong>：<code>client/Assets/AddressableAssetsData/AssetGroups/</code>（每组一个文件；在 Window → Asset Management → Addressables → Groups 窗口里改）。</li>
+    <li><strong>label 列表、profile</strong>：<code>client/Assets/AddressableAssetsData/AddressableAssetSettings.asset</code>。</li>
+    <li><strong>分组模板</strong>：<code>client/Assets/AddressableAssetsData/AssetGroupTemplates/</code>（<code>Local</code> / <code>Remote</code>）。</li>
+    <li><strong>分组 / key / label 规矩</strong>：<code>client/Assets/Scripts/Editor/Groups/AssetConventions.cs</code>（含框架默认常驻名单）。</li>
+    <li><strong>常驻层 / 按需层、产品分发方式</strong>：<code>ProjectSettings/JunoFrameworkModules.json</code>（<code>residentGroups</code> / <code>onDemandGroups</code>、<code>products[]</code> 的 <code>distribution</code> / <code>update</code>）。</li>
+    <li><strong>阈值</strong>：<code>client/Assets/Scripts/Game/SystemSettings.cs</code>（catalog 时限 5 秒、重试间隔、50 MB 流量阈值、全部下载每批 8 个包 / 8 MB）。</li>
+    <li><strong>签名公钥</strong>：<code>ProjectSettings/JunoFrameworkContentSigning.json</code>；签名命令行：<code>Tools/content_sign.py</code>。</li>
+  </ul>
+
+  <h2>出问题看哪</h2>
+  <ul>
+    <li><strong>Console 日志标签</strong>：<code>[AssetKeys]</code>（校验和常量）、<code>[Scene]</code>（预加载汇总）、<code>[Preload]</code>（某个资源预加载失败）、<code>[UI]</code>、<code>[Pool]</code>（对象池用错）、<code>[Remote]</code>（下载 / catalog 检查）、<code>[Patch]</code> / <code>[HotUpdate]</code>（热更结果）、<code>[Code]</code>（热更代码加载）。</li>
+    <li><strong>红字 <code>Failed to load asset '&lt;key&gt;' (&lt;类型&gt;)</code></strong>：key 写错、资源删了，或者下载失败 → 先点 <code>JunoFramework/检查/Key 和分组校验</code>。</li>
+    <li><strong>第一次用某个东西卡一下、没有进度条</strong>：它在服务器上、又不在场景的 <code>Preload_</code> label 里 → 给它贴上用到它的场景的 <code>Preload_</code> label（图集、字体除外）。</li>
+    <li><strong>换几次场景内存只涨不降</strong>：<code>JunoFramework/资源/已加载资源窗口</code> 看 key / 类型 / 引用数；开发包 DEV → Benchmarks → <code>Perf Tour</code> 往返几轮。</li>
+  </ul>
+
+  <h2>小测（点选项，立即出结果）</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">1. 资源管理里负责「作用域」的类是哪一个？</p>
+      <button type="button" class="quiz-opt" data-correct="true">AssetScope</button>
+      <button type="button" class="quiz-opt" data-correct="false">AssetHandle</button>
+      <button type="button" class="quiz-opt" data-correct="false">PrefabPool</button>
+      <button type="button" class="quiz-opt" data-correct="false">RemoteContent</button>
+      <p class="quiz-explain" hidden><code>AssetScope</code> 是作用域（<code>AssetScope.cs</code>）；<code>AssetHandle&lt;T&gt;</code> 是引用计数句柄；<code>PrefabPool</code> 是对象池；<code>RemoteContent</code> 管 catalog 检查和下载阶段。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">2. 查「同一个资源有没有被打进两个以上的包」用哪个菜单？</p>
+      <button type="button" class="quiz-opt" data-correct="false">分组校验</button>
+      <button type="button" class="quiz-opt" data-correct="true">重复打包</button>
+      <button type="button" class="quiz-opt" data-correct="false">资源矩阵</button>
+      <button type="button" class="quiz-opt" data-correct="false">路径清单</button>
+      <p class="quiz-explain" hidden><code>JunoFramework/检查/重复打包</code>（<code>BundleDuplicateCheck</code>）：去掉 <code>Test</code> 组后同一资源还在两个以上的包里就中止构建。另外三个菜单是 <code>Key 和分组校验</code>、<code>资源完备矩阵</code>、<code>稳定资源路径清单</code>。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">3. 「常驻层 / 按需层」这类分组声明写在哪个文件？</p>
+      <button type="button" class="quiz-opt" data-correct="false">JunoFrameworkContentSigning.json</button>
+      <button type="button" class="quiz-opt" data-correct="false">AddressableAssetSettings.asset</button>
+      <button type="button" class="quiz-opt" data-correct="true">JunoFrameworkModules.json</button>
+      <button type="button" class="quiz-opt" data-correct="false">AssetConventions.cs</button>
+      <p class="quiz-explain" hidden><code>ProjectSettings/JunoFrameworkModules.json</code> 的 <code>residentGroups</code> / <code>onDemandGroups</code>；<code>AssetConventions.cs</code> 是分组 / key / label 的规矩（含框架默认常驻名单）。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">4. 「已加载资源窗口」（查泄漏）在 JunoFramework 菜单的哪一组下？</p>
+      <button type="button" class="quiz-opt" data-correct="false">检查菜单</button>
+      <button type="button" class="quiz-opt" data-correct="false">远程内容</button>
+      <button type="button" class="quiz-opt" data-correct="false">出包菜单</button>
+      <button type="button" class="quiz-opt" data-correct="true">资源菜单</button>
+      <p class="quiz-explain" hidden><code>JunoFramework/资源/已加载资源窗口</code>（<code>AssetDebugWindow.cs</code>）；<code>检查</code> 下是 <code>Key 和分组校验</code>、<code>重复打包</code> 等；<code>远程内容</code> 下是模板套用和热更构建。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <div class="source">
+    <h2>一手来源</h2>
+    <ul>
+      <li>JunoFramework：<code>docs/architecture.md</code> §3（资源管理）、§10.4（内置工具链）；<code>docs/manual.md</code> §4.3（加资源、新建分组）、§6.3（发一次热更）、§6.4（正式发布）</li>
+      <li>代码：<code>client/Assets/Scripts/Core/Assets/</code>、<code>client/Assets/Scripts/Core/Pooling/</code>、<code>client/Assets/Scripts/Game/Loading/</code>、<code>client/Assets/Scripts/Game/HotUpdate/</code>、<code>client/Assets/Scripts/Editor/Groups/</code>、<code>client/Assets/Scripts/Editor/Build/</code>、<code>client/Assets/Scripts/Editor/Rules/</code></li>
+      <li>配置：<code>ProjectSettings/JunoFrameworkModules.json</code>、<code>ProjectSettings/JunoFrameworkContentSigning.json</code>、<code>client/Assets/AddressableAssetsData/</code></li>
+    </ul>
+  </div>
+
+  <div class="ask"><strong>有不清楚的，直接问我。</strong>可以追问「某个菜单具体检查什么」「某个类在哪里被调用」。六节正文课到这里走完，可以到第 7 课做综合复习与自测。</div>
+
+  <footer>课程 6 · JunoFramework 资源加载学习手册</footer>
+</main>
+</body>
+</html>

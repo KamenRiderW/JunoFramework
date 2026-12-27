@@ -1,0 +1,21 @@
+FANTASY GUI - license and source record
+
+Title: FANTASY GUI
+Author: MELLE (https://opengameart.org/users/melle)
+Source page: https://opengameart.org/content/fantasy-gui-0
+Published on source page: Sunday, September 29, 2019 - 13:19
+License shown on source page: License(s): CC0
+License deed URL shown on source page: http://creativecommons.org/publicdomain/zero/1.0/
+
+The source page was saved locally as evidence at:
+Recordings/ui-asset-research/fantasy-gui-0.html
+The CC0 1.0 deed text is not reproduced here; see the license URL above.
+
+Source files downloaded from the source page (the image packs themselves are not
+committed to this repository; only the sliced UI targets under Assets/Textures/UI/
+and this record are kept):
+- melle-gui-1.png (1506x1120) SHA-256 126ddc3953e9d6fdd8dea56d2c60fdadcaf397d83c638d89deadccd16e5978e6
+- melle-gui-2.png (2033x1558) SHA-256 88d0ee27ca5169224619fca6e9958468cdcc38e4560f9ab84fdfca94c77bd3f5
+
+Per-target crop boxes and target SHA-256 values are recorded in the project
+UI asset evidence (license-mapping.tsv).

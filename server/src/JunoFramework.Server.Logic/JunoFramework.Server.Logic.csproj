@@ -1,0 +1,50 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 游戏服务器的业务核心：会话、握手、心跳超时、请求去重、按消息类型分给业务模块。
+       不碰网络和线程（宿主把消息喂进来、按 IConnectionSink 发出去），所以按 Unity 能编译的范围写（.NET Standard 2.1、C# 9）：
+       以后的单机版可以在客户端进程里直接驱动它。 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>JunoFramework.Server.Logic</RootNamespace>
+    <!-- Luban 的 ByteBuf 用了 unsafe -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 服务器的读表代码（客户端仓库转换表格时生成，同步到 shared/ServerExport/Tables/Code/） -->
+    <Compile Include="../../shared/ServerExport/Tables/Code/**/*.cs" Link="Tables/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../JunoFramework.Shared/JunoFramework.Shared.csproj" />
+  </ItemGroup>
+
+  <!-- 存档消息（各模块文件夹里的 .proto）：生成的 C# 在旁边的 Generated，由同步工具用客户端仓库的 protoc 生成
+       （dotnet run tools/sync-from-client.cs）。按它写的 SAVES_MANIFEST.txt 核对：改了 .proto 没重新生成、手改了生成的文件，编译失败。 -->
+  <Target Name="VerifySavesManifest" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(MSBuildThisFileDirectory)SAVES_MANIFEST.txt')" Text="缺 SAVES_MANIFEST.txt：跑一次同步工具生成存档消息（dotnet run tools/sync-from-client.cs）。" />
+    <ItemGroup>
+      <_SaveFile Include="$(MSBuildThisFileDirectory)**/*.proto;$(MSBuildThisFileDirectory)**/Generated/*.cs" Exclude="$(MSBuildThisFileDirectory)bin/**;$(MSBuildThisFileDirectory)obj/**" />
+    </ItemGroup>
+    <GetFileHash Files="@(_SaveFile)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_SaveHashed" />
+    </GetFileHash>
+    <ReadLinesFromFile File="$(MSBuildThisFileDirectory)SAVES_MANIFEST.txt">
+      <Output TaskParameter="Lines" ItemName="_SaveLine" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_SaveHashed2 Include="@(_SaveHashed)">
+        <Rel>$([MSBuild]::MakeRelative('$(MSBuildThisFileDirectory)', '%(FullPath)').Replace('\', '/'))</Rel>
+      </_SaveHashed2>
+      <_SaveActual Include="@(_SaveHashed2->'%(FileHash) %(Rel)')" />
+      <_SaveExpected Include="@(_SaveLine)" Condition="!$([System.String]::Copy('%(_SaveLine.Identity)').StartsWith('#'))" />
+      <_SaveMissing Include="@(_SaveExpected)" Exclude="@(_SaveActual)" />
+      <_SaveChanged Include="@(_SaveActual)" Exclude="@(_SaveExpected)" />
+    </ItemGroup>
+    <Error Condition="'@(_SaveMissing)' != '' or '@(_SaveChanged)' != ''"
+           Text="存档消息和 SAVES_MANIFEST.txt 对不上（改了 .proto 要重新生成：dotnet run tools/sync-from-client.cs；生成的 C# 不能手改）。记录里有、实际不一样或没有的：@(_SaveMissing, '；')。实际有、记录里没有的：@(_SaveChanged, '；')" />
+  </Target>
+
+</Project>

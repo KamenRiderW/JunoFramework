@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JunoFramework SDK 自己的文字（中文，系统语言是中文时用）。 -->
+<resources>
+    <string name="junoframework_sdk_brand">JunoFramework 账号</string>
+    <string name="junoframework_sdk_login_title">登录</string>
+    <string name="junoframework_sdk_register_title">注册账号</string>
+    <string name="junoframework_sdk_account_hint">账号（字母、数字、下划线）</string>
+    <string name="junoframework_sdk_password_hint">密码</string>
+    <string name="junoframework_sdk_login_ok">登录</string>
+    <string name="junoframework_sdk_register_ok">注册</string>
+    <string name="junoframework_sdk_cancel">取消</string>
+    <string name="junoframework_sdk_working">请稍候…</string>
+    <string name="junoframework_sdk_error_empty">请输入账号和密码。</string>
+    <string name="junoframework_sdk_error_invalid">账号是 1–32 个字母、数字或下划线，密码是 1–64 个字符。</string>
+    <string name="junoframework_sdk_error_taken">这个账号名已经有人用了。</string>
+    <string name="junoframework_sdk_error_wrong">账号或密码不对。</string>
+    <string name="junoframework_sdk_error_network">连不上服务器，检查网络后再试。</string>
+    <string name="junoframework_sdk_error_other">出错了，请稍后再试。</string>
+    <string name="junoframework_sdk_exit_title">退出游戏？</string>
+    <string name="junoframework_sdk_exit_message">也可以切换到别的账号。</string>
+    <string name="junoframework_sdk_exit_message_plain">确定要退出游戏吗？</string>
+    <string name="junoframework_sdk_exit_quit">退出</string>
+    <string name="junoframework_sdk_exit_switch">切换账号</string>
+    <string name="junoframework_sdk_float_label">Q</string>
+    <string name="junoframework_sdk_account_current">当前账号：%1$s</string>
+    <string name="junoframework_sdk_account_logout">退出登录</string>
+    <string name="junoframework_sdk_close">关闭</string>
+</resources>

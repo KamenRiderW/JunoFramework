@@ -1,0 +1,56 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: UI_Common
+  m_EditorClassIdentifier: 
+  m_GroupName: UI_Common
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 544d1585161d8b54185bd1a46733ea58
+  m_SerializeEntries:
+  - m_GUID: 2016601e5eb6c1a4b81a249a1b3165e7
+    m_Address: UI/ReconnectOverlay
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Login
+    - Preload_Main
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 65aab1b1634c5714b9fbe202773748ec
+    m_Address: UI/Atlas/UICommon
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 728ac6aa2f46e1c42bc75600e1f0b554
+    m_Address: UI/Toast
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Login
+    - Preload_Main
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a7c7df8976d859c478483d51b7f2563f
+    m_Address: UI/TouchControls
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: db5b67a163cef5d44b6fca9370589fdd
+    m_Address: UI/ConfirmPopup
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Login
+    - Preload_Main
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: fe7c7dd9d5f30c14fb3509d7e78a4f1b, type: 2}
+    - {fileID: 11400000, guid: 11e0302708d9e854787b077cdc7226c7, type: 2}

@@ -1,0 +1,34 @@
+using Luban;
+
+{{~ # JunoFramework 改过的模板（原版是 Luban 5.1.0 的 Templates/cs-bin/tables.sbn）：
+    # 每张表单独读（TableLoad.Build），一张读不了、结构对不上只把这张当空表，别的照常；错误交给 onError。原版是一张表坏了整个对象建不起来。 ~}}
+{{namespace_with_grace_begin __namespace}}
+public partial class {{__name}}
+{
+    {{~for table in __tables ~}}
+{{~if table.comment != '' ~}}
+    /// <summary>
+    /// {{escape_comment table.comment}}
+    /// </summary>
+{{~end~}}
+    public {{table.full_name}} {{format_property_name __code_style table.name}} {get; }
+    {{~end~}}
+
+    /// <summary>loader 按数据文件名给出这张表的数据（读不了时抛异常）；某张表出错时调 onError（数据文件名、异常），这张表当空表。</summary>
+    public {{__name}}(System.Func<string, ByteBuf> loader, System.Action<string, System.Exception> onError)
+    {
+        {{~for table in __tables ~}}
+        {{format_property_name __code_style table.name}} = global::JunoFramework.Game.Tables.TableLoad.Build("{{table.output_data_file}}", loader, _buf => new {{table.full_name}}(_buf), onError);
+        {{~end~}}
+        ResolveRef(onError);
+    }
+
+    private void ResolveRef(System.Action<string, System.Exception> onError)
+    {
+        {{~for table in __tables ~}}
+        try { {{format_property_name __code_style table.name}}.ResolveRef(this); } catch (System.Exception e) { onError?.Invoke("{{table.output_data_file}}", e); }
+        {{~end~}}
+    }
+}
+
+{{namespace_with_grace_end __namespace}}

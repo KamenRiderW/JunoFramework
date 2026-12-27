@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 3 课 · 分组与打包边界：一组 = 一个包</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <a href="0002-life-of-a-resource.html">← 第 2 课：资源的一生</a>
+    <a href="../reference/addressables-junoframework-map.html">速查表 →</a>
+  </div>
+
+  <p class="kicker">第 3 课 · 约 10 分钟</p>
+  <h1>分组与打包边界：一组 = 一个包</h1>
+  <p class="lead">第 1 课说 Group 是「打包 / 下载 / 卸载的单位」；第 2 课说一个包里的东西都没人用了，整个包卸掉。这一课把「边界」讲透：JunoFramework 的分组怎么划、层和分发方式怎么决定进不进安装包、为什么文件名要带内容 hash、重复依赖怎么拦。</p>
+
+  <div class="mission-note"><strong>本课要拿下的</strong>：「分组 = 边界」「共享依赖要提出来」「文件名带内容 hash」是三种通用做法；<code>Local/Remote</code> 模板、Profile、Pack 模式是 Unity / Addressables 里的具体设定，JunoFramework 已经替我们套好了。</div>
+
+  <h2>热身：回忆第 1、2 课</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">热身 1. 同一个资源被两个地方各要了一次；其中一处先还掉，资源会怎样？</p>
+      <button type="button" class="quiz-opt" data-correct="true">引用数减一，但资源还在内存</button>
+      <button type="button" class="quiz-opt" data-correct="false">引用数不变，资源还留在内存</button>
+      <button type="button" class="quiz-opt" data-correct="false">引用数归零，资源包立刻卸掉</button>
+      <button type="button" class="quiz-opt" data-correct="false">引用数加一，资源会重新加载</button>
+      <p class="quiz-explain" hidden>引用数 2 → 1，资源还在内存里；要等引用数归零、并且同包里没有别的资源在用时，整个包才卸掉。</p>
+    </div>
+    <div class="quiz-q">
+      <p class="q">热身 2. Addressables 的 catalog（资源目录）最主要的用途是？</p>
+      <button type="button" class="quiz-opt" data-correct="true">记录每个地址在哪个包里从哪来</button>
+      <button type="button" class="quiz-opt" data-correct="false">保存每一张贴图在压缩后的大小</button>
+      <button type="button" class="quiz-opt" data-correct="false">决定资源在检视面板里显示名字</button>
+      <button type="button" class="quiz-opt" data-correct="false">管理场景里每个对象的执行顺序</button>
+      <p class="quiz-explain" hidden>catalog 把每个 key 映射到物理位置（哪个资源包、远程还是本地、hash）。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <h2>边界是什么：一组 = 一个包 = 一个卸载单位</h2>
+  <p>JunoFramework 的分组全部是 Pack Together：<strong>一个非场景组打成一个资源包；有场景的组另有一个场景包</strong>。分组按「生命周期 / 内容子类」拆，key 按「资源类别」命名，两条轴互相独立——key 里不出现分组名和路径，挪分组、改目录不影响业务代码。（<a href="../../architecture.md">architecture.md §3.2</a>）</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>分组（举例）</th><th>放什么</th><th>层</th></tr></thead>
+    <tbody>
+      <tr><td><code>Scene_TargetPractice</code></td><td>打靶玩法：场景 <code>Scene/TargetPractice</code>、靶子 <code>Char/PracticeTarget</code>、子弹 / 火花、基础窗口 UI 与场景图集</td><td>按需层（<code>onDemandGroups</code>）</td></tr>
+      <tr><td><code>Shared_Shaders</code></td><td>被多个组共用的 6 条框架 shader（URP Lit / Unlit / ParticlesUnlit、TMP 移动端 SDF 等）</td><td>常驻层（框架默认）</td></tr>
+      <tr><td><code>Common</code></td><td>常驻共享：公共图集、主字体和样式表、全局音效表、输入配置</td><td>常驻层（框架默认）</td></tr>
+      <tr><td><code>Config</code></td><td>表格数据（<code>Tables/</code> 转出来的 <code>.bytes</code>），所有表一个包</td><td>常驻层（框架默认）</td></tr>
+      <tr><td><code>UI</code> / <code>UI_Common</code> / <code>UI_Loading</code> / <code>UI_FontCjk</code> / <code>Scene_Login</code> / <code>Scene_Main</code></td><td>公共界面、通用弹窗 / 飘字、Loading 视图、中文补充字体、登录与主场景</td><td>常驻层（<code>residentGroups</code> / 框架默认）</td></tr>
+      <tr><td><code>Test</code></td><td>仅测试用；每个资源一个 bundle（Pack Separately）</td><td>按需层</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note"><strong>为什么要这样拆</strong>：bundle 里只要还有一个资源在用，整个 bundle 都留在内存里。反例：只在打靶用的大模型如果放进 <code>Common</code>，没打过靶的玩家也要先下载它，<code>Common</code> 又一直不卸。（<a href="../../architecture.md">architecture.md §3.1</a>）</p>
+
+  <h2>层 × 分发方式：进不进安装包</h2>
+  <p>每个分组属于一层。层和分发方式一起决定它这次进不进安装包（<a href="../../architecture.md">architecture.md §3.4</a>）：</p>
+  <ul>
+    <li><strong>启动层</strong>（<code>Boot</code>、<code>Code</code>）：固定随包、不可热更（<code>AssetConventions.LocalGroups</code>）。</li>
+    <li><strong>常驻层</strong>：框架默认名单 <code>Common</code>、<code>UI_Common</code>、<code>UI_Loading</code>、<code>UI_FontCjk</code>、<code>Shared_Shaders</code>、<code>Config</code>、<code>Default Local Group</code>；模块在 <code>JunoFrameworkModules.json</code> 的 <code>residentGroups</code> 里声明的 <code>UI</code>、<code>Scene_Login</code>、<code>Scene_Main</code>。</li>
+    <li><strong>按需层</strong>：其余（如 <code>Scene_TargetPractice</code>，由 <code>onDemandGroups</code> 声明；<code>Test</code>）。</li>
+  </ul>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>分发方式</th><th>启动层</th><th>常驻层</th><th>按需层</th><th>热更</th></tr></thead>
+    <tbody>
+      <tr><td>A 网页式（WebGL 默认）</td><td>进包</td><td>远程</td><td>远程</td><td>远程的换新包</td></tr>
+      <tr><td>B 移动式（Android 默认）</td><td>进包</td><td>进包</td><td>远程，用到时下载</td><td>按需层换新包；常驻层变了的打成远程补丁包</td></tr>
+      <tr><td>C 单机式（Windows 默认）</td><td>进包</td><td>进包</td><td>进包</td><td>变了的打成远程补丁包</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><strong>哪来的</strong>：每个产品在 <code>ProjectSettings/JunoFrameworkModules.json</code> 的 <code>products[]</code> 里写 <code>distribution</code>（<code>Web</code> / <code>Mobile</code> / <code>Standalone</code>）和 <code>update</code>（<code>None</code> / <code>Resources</code> / <code>CodeAndResources</code>）。</li>
+    <li><strong>项目里始终是 A 的样子</strong>（只有启动层随包）；构建时按当前产品临时切换每个组进包还是远程，构建完还原并逐字节核对。</li>
+    <li><strong>层只管进不进安装包</strong>，和资源在不在内存里无关：<code>UI</code> 是常驻层，离开主场景时照样卸掉。</li>
+    <li>运行时代码不区分：进包的内容下载阶段算出来是 0，自动跳过。</li>
+  </ul>
+
+  <h2>两个组模板：Local / Remote 的打包设置</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>设置</th><th>Local（<code>Boot</code>、<code>Code</code>）</th><th>Remote（其余所有组）</th></tr></thead>
+    <tbody>
+      <tr><td>Build / Load 路径</td><td><code>Local.BuildPath</code> / <code>Local.LoadPath</code></td><td><code>Remote.BuildPath</code> / <code>Remote.LoadPath</code></td></tr>
+      <tr><td>压缩</td><td>LZ4</td><td>LZ4（WebGL 不支持 LZMA）</td></tr>
+      <tr><td>打包方式</td><td>Pack Together</td><td>Pack Together（<code>Test</code> 组例外：Pack Separately，每个资源一个 bundle）</td></tr>
+      <tr><td>文件名</td><td>不带 hash</td><td><strong>Append Hash</strong>：<code>&lt;名字&gt;_&lt;32 位内容 hash&gt;.bundle</code></td></tr>
+      <tr><td>缓存 / CRC</td><td>—</td><td>开缓存、开 CRC</td></tr>
+      <tr><td>内容更新</td><td><code>Boot</code>、<code>Code</code> 随包不可变</td><td>Can Change Post Release（可热更）</td></tr>
+      <tr><td>旧版本清理</td><td>—</td><td>不自动清（空间不够时才清）</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><strong>为什么文件名要带内容 hash（Append Hash）</strong>：内容变了文件名一定变，所以 CDN 和 WebGL 都能长期缓存，热更后也不会拿到旧文件。不能用 <code>Filename Hash</code>——它 hash 的是文件名，内容变了名字不变。（<a href="../../architecture.md">architecture.md §3.2</a>）</p>
+  <p class="note"><strong>规矩</strong>：新建组一律从模板来（新建组后跑菜单 <code>JunoFramework/远程内容/分组套用本地远程模板</code>）；不要手工改单个组的路径、压缩、缓存设置——要进包就改分层，不改路径。<code>JunoFramework/检查/Key 和分组校验</code> 会查分组设置。两个 profile：<code>Default</code>（开发，Hosting Service）/ <code>Production</code>（正式，CDN 占位）；<code>Remote.LoadPath</code> 是构建时写进 catalog 的。</p>
+
+  <h2>重复依赖：共享的东西要提出来（<code>Shared_*</code>）</h2>
+  <ul>
+    <li><strong>问题</strong>：没标记为 Addressable 的资源被多个组引用，会在<strong>每个 bundle 里各复制一份</strong>。</li>
+    <li><strong>解决</strong>：命中的挪进 <code>Shared_&lt;Domain&gt;</code>（常驻的放 <code>Common</code>）。JunoFramework 里被多组共享的 6 条框架 shader 就在 <code>Shared_Shaders</code> 组。</li>
+    <li><strong>拦法</strong>：完整构建和热更构建前自动跑 <code>BundleDuplicateCheck</code>（Addressables Analyze 的重复依赖规则，约 3 秒）：去掉 <code>Test</code> 组的包以后，同一个资源还在两个以上的包里，就中止构建并列出资源和分组。菜单 <code>JunoFramework/检查/重复打包</code> 也可以手动跑。</li>
+    <li><strong>为什么需要自动检查</strong>：按名字 <code>FallBack</code> 引用的着色器 <code>AssetDatabase.GetDependencies</code> 查不到，构建时才带进来——所以靠构建前的分析规则兜住。</li>
+    <li>共享组要按内容子类拆（比如 <code>Shared_Shaders</code>），不要变成一个什么都往里塞的大垃圾桶。</li>
+  </ul>
+
+  <h2>要点回顾</h2>
+  <ul>
+    <li><strong>分组 = 边界</strong>：打包、下载、卸载、更新的最小单位；同组共同进退；一组 Pack Together 打成一个资源包（场景组另有场景包）。</li>
+    <li><strong>粒度权衡</strong>：组太粗 → 更新包大、内存包袱重（组里有一个在用一个就不卸）；组太细 → 包多、管理贵。按「生命周期 / 内容子类」拆。</li>
+    <li><strong>共享依赖提出来 + 自动拦重复</strong>：多个包都引用的资源放共享组（<code>Shared_*</code> / <code>Common</code>），否则每包各复制一份；<code>BundleDuplicateCheck</code> 在构建前拦。</li>
+    <li><strong>内容寻址文件名</strong>：文件名带内容 hash（Append Hash）→ 缓存永远安全，热更不拿旧文件。</li>
+    <li><strong>层 × 分发方式</strong>统一决定进包还是远程，不在单个组上手改。</li>
+  </ul>
+  <p class="note">Unity / Addressables 的设定：Group 模板（Local / Remote）、Profile 的 <code>BuildPath</code> / <code>LoadPath</code>、Pack Together / By Label / Separately、Append Hash / Filename Hash、CRC、Cache Clear Behavior。JunoFramework 的配置：<code>AssetConventions</code>、<code>ProjectSettings/JunoFrameworkModules.json</code>（<code>distribution</code> / <code>update</code> / <code>residentGroups</code> / <code>onDemandGroups</code>）。</p>
+
+  <h2>小测（点选项，立即出结果）</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">1. 为什么远程分组的文件名要带「内容 hash」（Append Hash）？</p>
+      <button type="button" class="quiz-opt" data-correct="false">让每个文件的体积再小一点</button>
+      <button type="button" class="quiz-opt" data-correct="true">让内容一变文件名就跟着变</button>
+      <button type="button" class="quiz-opt" data-correct="false">让同组资源被打进同一个包</button>
+      <button type="button" class="quiz-opt" data-correct="false">让编辑器里找文件更快一点</button>
+      <p class="quiz-explain" hidden>内容变了文件名一定变 → CDN 和 WebGL 能长期缓存、热更后也不会拿到旧文件。Filename Hash 不行：它 hash 的是文件名，内容变了名字不变。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">2. 一个没标 Addressable 的贴图，被两个不同分组的资源引用，会怎样？</p>
+      <button type="button" class="quiz-opt" data-correct="false">只在最后加载的时候复制一份</button>
+      <button type="button" class="quiz-opt" data-correct="false">合并到一个包里自动去重加载</button>
+      <button type="button" class="quiz-opt" data-correct="false">会在两个资源包里各复制一份</button>
+      <button type="button" class="quiz-opt" data-correct="true">构建前报错并按规则拦下重复</button>
+      <p class="quiz-explain" hidden>没标 Addressable 的资源被多个组引用，会在每个 bundle 里各复制一份；<code>BundleDuplicateCheck</code> 在构建前发现「去掉 Test 组后同一资源还在两个包里」就中止构建并列出资源和分组。解决办法是挪进 <code>Shared_*</code>。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">3. 分发方式（Web / Mobile / Standalone）决定的是什么？</p>
+      <button type="button" class="quiz-opt" data-correct="false">同一分组的资源在内存里留多久</button>
+      <button type="button" class="quiz-opt" data-correct="false">资源在资源目录里是怎么查找的</button>
+      <button type="button" class="quiz-opt" data-correct="true">哪些分组进安装包哪些放到远程</button>
+      <button type="button" class="quiz-opt" data-correct="false">热更的时候哪些资源要重新下载</button>
+      <p class="quiz-explain" hidden>层（启动 / 常驻 / 按需）+ 分发方式（Web / Mobile / Standalone）决定分组进不进安装包；和内存无关：<code>UI</code> 是常驻层，离开主场景照样卸掉。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">4. 分组里的资源进不进安装包，取决于下面哪一项？</p>
+      <button type="button" class="quiz-opt" data-correct="true">分组属于哪一层以及当前分发方式</button>
+      <button type="button" class="quiz-opt" data-correct="false">资源在项目的文件夹里放得有多深</button>
+      <button type="button" class="quiz-opt" data-correct="false">资源在资源目录里面是怎么去查找</button>
+      <button type="button" class="quiz-opt" data-correct="false">有没有被别的分组的资源引用过呢</button>
+      <p class="quiz-explain" hidden>层（启动 / 常驻 / 按需）+ 分发方式（Web / Mobile / Standalone）决定分组进不进安装包；和内存无关：<code>UI</code> 是常驻层，离开主场景照样卸掉。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <div class="source">
+    <h2>一手来源</h2>
+    <ul>
+      <li>JunoFramework：<code>docs/architecture.md</code> §3.2（分组、key、label）、§3.4（分发方式）；<code>docs/manual.md</code> §4.3（加资源、新建分组）</li>
+      <li>JunoFramework 代码：<code>client/Assets/Scripts/Editor/Groups/AssetConventions.cs</code>、<code>client/Assets/Scripts/Editor/Build/RemoteContentSetup.cs</code>、<code>client/Assets/Scripts/Editor/Rules/BundleDuplicateCheck.cs</code>、<code>ProjectSettings/JunoFrameworkModules.json</code></li>
+    </ul>
+  </div>
+
+  <div class="ask"><strong>有不清楚的，直接问我。</strong>可以追问「为什么 Test 组每个资源一个包」「<code>Shared_*</code> 怎么决定放哪个共享组」。准备好了说「继续」，下一课讲：<strong>热更与内容更新</strong>——新 catalog + 变了的包、<code>Patch_&lt;组名&gt;</code>、<code>patch_manifest.json</code>、登录前下载 → 激活 → 回退。</div>
+
+  <footer>课程 3 · JunoFramework 资源加载学习手册</footer>
+</main>
+</body>
+</html>

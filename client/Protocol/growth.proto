@@ -1,0 +1,73 @@
+// 成长。编号段 3000–3999。
+// 数值由服务器按表格算（客户端只报成绩）；领奖要带开局时拿的对局编号，同一局只能领一次。
+syntax = "proto3";
+
+package junoframework.growth;
+
+option csharp_namespace = "JunoFramework.Protocol.Growth";
+option (junoframework.msg_id_base) = 3000;
+
+import "options.proto";
+
+// 买一个经验包（Growth.TbExpPack 里的 id）。回 GrowthReply。
+message BuyExpPack {
+  option (junoframework.msg_id) = 3001;
+  string pack_id = 1;
+}
+
+// 一局玩法开始：要一个对局编号（结算领奖时带上）。回 StartGameplayReply。
+message StartGameplay {
+  option (junoframework.msg_id) = 3002;
+  string gameplay_id = 1;
+}
+
+// 一局玩法结束：报成绩领奖（奖励由服务器按玩法算）。回 GrowthReply。
+message ClaimReward {
+  option (junoframework.msg_id) = 3003;
+  string gameplay_id = 1;
+  string match_id = 2;
+  int32 score = 3;
+}
+
+// 成长数值：等级、这一级已有的经验（满级时 0）、金币。也是玩家数据里成长那一份（PlayerData.modules，按编号分发）。
+message GrowthData {
+  option (junoframework.msg_id) = 3006;
+  int32 level = 1;
+  int32 exp = 2;
+  int64 gold = 3;
+}
+
+enum GrowthResult {
+  GROWTH_RESULT_OK = 0;
+  GROWTH_RESULT_NOT_LOGGED_IN = 1;
+  GROWTH_RESULT_NOT_ENOUGH_GOLD = 2;
+  GROWTH_RESULT_MAX_LEVEL = 3;
+  GROWTH_RESULT_INVALID_REQUEST = 4; // 没有这个经验包、不认识的玩法、成绩不合理、对局编号不对或已经领过
+}
+
+enum GrowthCause {
+  GROWTH_CAUSE_UNSPECIFIED = 0;
+  GROWTH_CAUSE_BUY_EXP_PACK = 1;
+  GROWTH_CAUSE_CLAIM_REWARD = 2;
+  GROWTH_CAUSE_DEV = 3; // 开发指令（加金币、重置），服务器主动推送
+  GROWTH_CAUSE_GRANT = 4; // 别的模块发的（每日签到，以后的邮件、活动），服务器主动推送
+}
+
+// 成长数值变了（请求的回复；开发指令改的是推送，请求编号 0）或者请求被拒（result 不是 OK）。
+message GrowthReply {
+  option (junoframework.msg_id) = 3004;
+  GrowthResult result = 1;
+  GrowthCause cause = 2;
+  GrowthData growth = 3;                  // 变化之后的数值（成功时有）
+  int64 gold_delta = 4;                   // 金币变化（花掉为负）
+  int32 exp_gained = 5;
+  int32 levels_gained = 6;
+  string message = 7;                     // 给开发者看
+}
+
+message StartGameplayReply {
+  option (junoframework.msg_id) = 3005;
+  GrowthResult result = 1;
+  string match_id = 2;
+  string message = 3;
+}

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 4 课 · 热更与内容更新：新目录 + 变了的包</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <a href="0003-groups-and-packing.html">← 第 3 课：分组与打包边界</a>
+    <a href="../reference/addressables-junoframework-map.html">速查表 →</a>
+  </div>
+
+  <p class="kicker">第 4 课 · 约 10 分钟</p>
+  <h1>热更与内容更新：新目录 + 变了的包</h1>
+  <p class="lead">第 3 课知道了「一组 = 一个包」。这一课讲发版以后怎么改内容：玩家到底收到什么、热更构建怎么挑出变了的包、登录前的下载 → 激活 → 回退怎么走，以及一条重要边界：什么内容能被补丁换掉（为什么按地址加载的 prefab 才能被换掉）。</p>
+
+  <div class="mission-note"><strong>本课要拿下的</strong>：「内容更新 = 新清单 + 变化的包」「先暂存、验完再激活、失败回退」「清单字段 + 签名绑定」；<code>Patch_&lt;组名&gt;</code>、<code>patch_manifest.json</code> 是 JunoFramework 的落地。</div>
+
+  <h2>热身：回忆第 3 课</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">热身 1. JunoFramework 的分组都是 Pack Together；一个非场景分组打出来是几个资源包？</p>
+      <button type="button" class="quiz-opt" data-correct="true">1 个</button>
+      <button type="button" class="quiz-opt" data-correct="false">2 个</button>
+      <button type="button" class="quiz-opt" data-correct="false">3 个</button>
+      <button type="button" class="quiz-opt" data-correct="false">不确定</button>
+      <p class="quiz-explain" hidden>一个非场景组 = 一个资源包；有场景的组另有一个场景包。</p>
+    </div>
+    <div class="quiz-q">
+      <p class="q">热身 2. 分发方式（Web / Mobile / Standalone）决定的是什么？</p>
+      <button type="button" class="quiz-opt" data-correct="false">同一分组的资源在内存里留多久</button>
+      <button type="button" class="quiz-opt" data-correct="false">资源在资源目录里是怎么查找的</button>
+      <button type="button" class="quiz-opt" data-correct="true">哪些分组进安装包哪些放到远程</button>
+      <button type="button" class="quiz-opt" data-correct="false">热更的时候哪些资源要重新下载</button>
+      <p class="quiz-explain" hidden>层 + 分发方式决定分组进不进安装包；和内存无关。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <h2>热更是什么：不是整包，也不是一个「热更包」</h2>
+  <p>玩家拿到的就是两样东西：<strong>一份新的资源目录（catalog）</strong> + <strong>内容有变化的那几个资源包</strong>（热更代码是 <code>Code</code> 分组里的资源，跟着一起换）。（<a href="../../architecture.md">architecture.md §3.3</a>）</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>能热更</th><th>不能热更，要发新安装包</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>所有 Addressables 分组：场景、界面、图集、字体、文字样式表、<code>Config</code>、着色器、远程 Loading 表现；<strong>热更代码</strong>（IL2CPP 平台：安卓、WebGL、iOS）放在 <code>Code</code> 分组</td>
+        <td><strong>随包代码</strong>（启动、UI 系统、Loading、场景切换、资源管理……）；<strong>Windows（Mono）的所有代码</strong>；<strong>Boot 场景</strong>和它引用的保底 Loading、界面根预制体、随包字体；<strong>协议</strong>（<code>Protocol/VERSION</code>）；引擎和 Player Settings；加一种语言</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">加热更资源的时候要记住：热更的资源只能用安装包里已有的代码，或同一次热更带上的热更代码。新界面挂的新脚本写在热更程序集里就能跟着热更；写在随包程序集里的，热更下去会「脚本丢失」。</p>
+
+  <h2>热更构建：拿现在和发版存档比</h2>
+  <p>发版时（完整构建）会留下<strong>内容状态存档</strong>（<code>ContentState/&lt;平台&gt;/Production/&lt;分发方式&gt;/&lt;版本号&gt;/</code>，进 git）——它是以后热更的依据。热更构建（菜单 <code>JunoFramework/远程内容/热更构建（当前平台）</code>）做的事：</p>
+  <div class="flow">
+    <div class="flow-step"><span class="n">1</span><div><strong>先比不能热更的东西</strong><p>Boot 场景、随包代码指纹、协议、引擎设置……变了就中止并列出原因。</p></div></div>
+    <div class="flow-step"><span class="n">2</span><div><strong>远程分组：只重打变了的包</strong><p>和发版存档对比，内容变了的包重新打（文件名带内容 hash，是新文件）；没变的沿用原文件。</p></div></div>
+    <div class="flow-step"><span class="n">3</span><div><strong>进包分组：变了的挪进补丁组</strong><p>按原分组临时挪进 <code>Patch_&lt;原分组名&gt;</code>（Remote 模板），打成远程补丁包，构建完挪回。</p></div></div>
+    <div class="flow-step"><span class="n">4</span><div><strong>写清单、重生成 catalog</strong><p>写 <code>patch_manifest.json</code>（这次相对发版存档的累计 diff：新目录的远程包 − 发版存档）；catalog 重新生成（文件名不变）；日志列出进补丁 / 跳过的条目、原因和大小，超过进包内容 30% 醒目警告。</p></div></div>
+  </div>
+  <p class="note"><strong>同组整包</strong>：进包的 PackTogether 组（非场景）里只要有一个条目自身变了或新增，整组所有条目都进补丁（<code>Patch_&lt;原分组名&gt;</code>）；自身没变、只是依赖 hash 变了的条目跳过。含场景的混合组、<code>PackSeparately</code> / <code>PackTogetherByLabel</code>、<code>Code</code> / <code>Boot</code>、<code>Test</code> 不整组。为什么：资源包里的依赖是按包解析的，只挪走一部分条目时旧包还在依赖桶里，旧资源仍会被解析到——只挪走改的那一个条目时，旧包还留在依赖桶里，玩家看到的仍是旧内容。</p>
+
+  <h2>上传顺序与玩家那边的流程</h2>
+  <p><strong>上传顺序固定：新的包 → <code>patch_manifest.json</code> → catalog</strong>。旧包留着，给还没更新的客户端。顺序不能反：清单先传、catalog 后传时，客户端会用服务器上旧 catalog 的 hash 校验清单，判「对不上」并继续用旧内容。清单和 catalog 的 <code>.hash</code> 客户端带 <code>?t=</code>，catalog <code>.json</code> 是固定地址取的，CDN 不缓存或只缓存很短时间。</p>
+  <p>玩家那边（登录前）：</p>
+  <ol>
+    <li>启动时检查服务器上的 catalog 有没有更新（失败自动重试，总共最多等 5 秒，仍失败或超时就用本机现有的继续）。</li>
+    <li>目录检查之后、登录之前读 <code>patch_manifest.json</code>，校验 <code>schema</code> / <code>version</code>（等于 <code>Application.version</code>）/ <code>platform</code> / <code>catalogHash</code> / <code>contentHash</code>；取不到、格式坏、对不上按暂存失败处理——<strong>不能当作「没有补丁」</strong>。</li>
+    <li>有补丁且和「已验证」不同：<strong>暂存新目录</strong>（先不换当前目录）→ 弹通知窗（大小 + 确定；手机流量下写明流量）→ 只下清单里的 bundle → 写 pending → 加载 / 验证代码 → 备份当前可用版本 → <strong>激活新目录</strong>（只换目录，不清缓存）。</li>
+    <li>下载失败自动重试 2 次；仍失败显示「重试 / 用旧版本继续」。</li>
+    <li>旧版本不自动清（Remote 模板设成「空间不够时才清」）——第一个场景成功后才由启动协调器清旧版本。</li>
+  </ol>
+  <p class="note">正式包 / 本地测试正式包的远程内容在发布时签名，客户端内置公钥，先验签再解析 / 装载；失败只回退已验证旧版本或安装包基线（<a href="../../architecture.md">architecture.md §3.3</a>）。清单字段完整定义：<code>schema</code>、<code>version</code>、<code>platform</code>、<code>catalogHash</code>、<code>contentHash</code>、<code>bundles</code>（<a href="../../architecture.md">architecture.md §3.3</a>）。</p>
+
+  <h2>一个边界：什么内容能被补丁换掉</h2>
+  <p>Addressables 的 catalog 只决定「一个 key 加载哪个资源包」，<strong>改不了场景 / 预制体 bundle 内部写死的跨包引用</strong>。所以：</p>
+  <div class="split">
+    <div class="box universal">
+      <span class="pill">能热更的</span>
+      <ul>
+        <li>运行时<strong>按地址（key）加载</strong>的内容：界面预制体（如 <code>UI/DailyRewardWindow</code>）、经 key 预加载的 prefab / 材质 / controller 等。</li>
+        <li>内容本身按第 3 课的 Append Hash 换了新包，catalog 把 key 指到新包。</li>
+      </ul>
+    </div>
+    <div class="box unity">
+      <span class="pill">可能要小心</span>
+      <ul>
+        <li>场景包 / prefab bundle 内部按 CAB 名写死的跨包引用：换 catalog 不会改指新包，旧引用仍解析到旧包。</li>
+        <li>要热更这类资源，入口或数据里存 <strong>key</strong>，运行时按 key 取再赋值（<a href="../../manual.md">manual.md §4.6</a>、<a href="../../architecture.md">architecture.md §3.1</a>）。</li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>要点回顾</h2>
+  <ul>
+    <li><strong>热更拿到的</strong>：新 catalog + 内容有变化的那几个资源包；不是整包、也不是一个单独的「热更包」。</li>
+    <li><strong>打补丁</strong>：和发版存档比；远程组只重打变了的包；进包组里变了的进 <code>Patch_&lt;原分组名&gt;</code>（同组整包）；写 <code>patch_manifest.json</code>；catalog 重生成。</li>
+    <li><strong>上传顺序</strong>：新包 → <code>patch_manifest.json</code> → catalog；旧包留着。</li>
+    <li><strong>玩家那边</strong>：启动查 catalog（最多等 5 秒）→ 读清单校验 → 暂存新目录 → 通知窗 → 下清单里的包 → pending → 加载 / 验证代码 → 备份 → 激活 → 失败重试 2 次后「重试 / 用旧版本继续」→ 首场景成功后清旧版本。</li>
+    <li><strong>边界</strong>：按地址加载的整 prefab 安全；场景 / prefab 内部硬引用不随 catalog 改指。</li>
+  </ul>
+  <p class="note">JunoFramework 里对应的名字：<code>Patch_&lt;原分组名&gt;</code>、<code>patch_manifest.json</code>、<code>ContentState</code>、<code>PatchManifestLoader</code> / <code>PatchManifestBuild</code>、<code>StageVerifiedCatalogAsync</code> / <code>ActivateStagedCatalog</code> / <code>RestoreStartupCatalog</code>；Unity / Addressables 的设定：<code>Prevent Updates</code> 静态 / 动态、<code>Unique Bundle IDs</code>、<code>addressables_content_state.bin</code>；HybridCLR + <code>Code</code> 分组 + <code>Patch_Code</code>。</p>
+
+  <h2>小测（点选项，立即出结果）</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">1. 热更时，玩家那边拿到的核心是什么？</p>
+      <button type="button" class="quiz-opt" data-correct="false">一个重新打包好的完整新安装包</button>
+      <button type="button" class="quiz-opt" data-correct="false">一张新的配置表文件加上新代码</button>
+      <button type="button" class="quiz-opt" data-correct="false">只换一份新资源目录就可以完成</button>
+      <button type="button" class="quiz-opt" data-correct="true">一份新资源目录加上变化了的包</button>
+      <p class="quiz-explain" hidden>热更 = 新 catalog + 内容有变化的那几个资源包；既不是整包，也不是单独一个「热更包」。热更代码是 <code>Code</code> 分组里的资源，跟着一起换。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">2. 按 JunoFramework 的热更规则，进包的 PackTogether 组（非场景）里改了一个资源，补丁怎么打？</p>
+      <button type="button" class="quiz-opt" data-correct="false">只把改的那一个资源打成补丁包</button>
+      <button type="button" class="quiz-opt" data-correct="true">整组条目都进补丁分组一起打包</button>
+      <button type="button" class="quiz-opt" data-correct="false">把整个游戏所有分组都重新打包</button>
+      <button type="button" class="quiz-opt" data-correct="false">跳过这组等下一次完整构建处理</button>
+      <p class="quiz-explain" hidden>同组整包：非场景 PackTogether 组里只要有一个条目自身变了 / 新增，整组条目都进 <code>Patch_&lt;原分组名&gt;</code>。只挪改的条目时旧包还在依赖桶里，旧资源仍会被解析到。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">3. 客户端下载补丁失败（自动重试 2 次后仍失败），会怎样？</p>
+      <button type="button" class="quiz-opt" data-correct="false">直接重启游戏再等下一次的更新</button>
+      <button type="button" class="quiz-opt" data-correct="false">自动删掉旧版本只留新版本重试</button>
+      <button type="button" class="quiz-opt" data-correct="true">显示重试或用旧版本继续的选项</button>
+      <button type="button" class="quiz-opt" data-correct="false">先把新版本激活再补下失败的包</button>
+      <p class="quiz-explain" hidden>下载失败自动重试 2 次；仍失败显示「重试 / 用旧版本继续」。「用旧版本继续」跑上一个可用版本（没有可用旧版本时只给「重试」）。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">4. 下面哪一条是「内容更新」的正确原则？</p>
+      <button type="button" class="quiz-opt" data-correct="true">新清单加变化的包旧包留给旧客户端</button>
+      <button type="button" class="quiz-opt" data-correct="false">每次更新都把全部内容重新下载一遍</button>
+      <button type="button" class="quiz-opt" data-correct="false">更新只改清单资源包从来都不换新的</button>
+      <button type="button" class="quiz-opt" data-correct="false">旧版本的包在传完新包以后立刻删除</button>
+      <p class="quiz-explain" hidden>内容更新 = 新清单 + 变化的包；旧包留给还没更新的客户端。它也是判断各种热更方案对不对的一条基本原则。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <div class="source">
+    <h2>一手来源</h2>
+    <ul>
+      <li>JunoFramework：<code>docs/architecture.md</code> §3.3（下载与热更、内容签名）；<code>docs/manual.md</code> §6.3（发一次热更）、§6.4（本地测试正式包 / 正式发布）</li>
+      <li>JunoFramework 代码：<code>client/Assets/Scripts/Game/HotUpdate/PatchManifestLoader.cs</code>、<code>client/Assets/Scripts/Editor/Build/PatchManifestBuild.cs</code>、<code>client/Assets/Scripts/Core/Assets/VerifiedContentCache.cs</code>、<code>client/Assets/Scripts/Game/Loading/RemoteContent.cs</code></li>
+      <li>Unity：<a href="https://docs.unity3d.com/Packages/com.unity.addressables@1.21/manual/content-update-build-settings.html">Addressables 1.21 — Content update build settings</a>（Update Restriction、Unique Bundle IDs）</li>
+    </ul>
+  </div>
+
+  <div class="ask"><strong>有不清楚的，直接问我。</strong>可以追问「同组整包为什么安全类只有整 prefab」「为什么旧版本不立刻清」。准备好了说「继续」，下一课讲：<strong>远程下载与缓存</strong>——下载阶段、重试、流量询问、全部下载、验签。</div>
+
+  <footer>课程 4 · JunoFramework 资源加载学习手册</footer>
+</main>
+</body>
+</html>

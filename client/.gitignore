@@ -1,0 +1,101 @@
+# Unity 生成的缓存目录
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+/[Mm]emoryCaptures/
+/[Rr]ecordings/
+# 公开测试输出根
+/TestOutput/
+/HybridCLRData/
+.gradle/
+
+# IDE 文件
+.vs/
+.idea/
+*.csproj
+*.sln
+# 分析器工程（第一方工具）：csproj 进 git
+!/Tools/Roslyn/**/*.csproj
+# 分析器构建输出
+/Tools/Roslyn/**/bin/
+/Tools/Roslyn/**/obj/
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.tmp
+
+# 调试符号对应的 meta
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# 打包产物
+*.apk
+*.aab
+*.unitypackage
+*.app
+crashlytics-buildid.txt
+sysinfo.txt
+mono_crash.*
+
+# 签名和密钥
+*.keystore
+*.jks
+
+# 系统文件
+.DS_Store
+Thumbs.db
+
+# Addressables 远程构建产物（上传 CDN 用；热更依据在 ContentState/ 的存档）
+/ServerData/
+# 构建期注入的签名身份/公钥（构建前写、出包后删除，连同 .meta 不进 git）
+/Assets/Resources/JunoFrameworkBuildIdentity.json
+/Assets/Resources/JunoFrameworkBuildIdentity.json.meta
+/Assets/Resources/JunoFrameworkContentKey.json
+/Assets/Resources/JunoFrameworkContentKey.json.meta
+# Addressables 打包时可能留在 Assets 里的产物
+/[Aa]ssets/[Ss]treamingAssets/aa.meta
+/[Aa]ssets/[Ss]treamingAssets/aa/*
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*/*.bin*
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/link.xml
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/link.xml.meta
+
+# 覆盖前自动留的上一版安装包、Production 内容与存档（每样只留一版）
+/Backups/
+
+# 大下载测试资源（菜单生成，用完删除）
+/Assets/Data/Test/TestLargeData.bytes
+/Assets/Data/Test/TestLargeData.bytes.meta
+
+# 声音测量资源（菜单生成，用完删除）
+/Assets/Data/Test/AudioBench/
+/Assets/Data/Test/AudioBench.meta
+
+# 开发 profile（Default）的内容状态存档；正式发布（Production）的存档进 git
+/ContentState/*/Default/
+
+# Excel / WPS 打开表格时留下的锁文件
+~$*
+
+# Python 字节码缓存
+__pycache__/
+
+# 代码热更新：出包时生成、构建完删掉的分组文件；HybridCLR 每次出包重新生成的 link.xml
+/[Aa]ssets/[Dd]ata/[Cc]ode/
+/[Aa]ssets/[Dd]ata/[Cc]ode.meta
+/[Aa]ssets/HybridCLRGenerate/
+/[Aa]ssets/HybridCLRGenerate.meta
+
+# L2 类型探针清单（构建期生成，构建完删除）
+/Assets/StreamingAssets/l2-probe.json*

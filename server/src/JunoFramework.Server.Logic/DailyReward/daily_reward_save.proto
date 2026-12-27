@@ -1,0 +1,12 @@
+// 每日签到存下来的那份（服务器自己的存档：玩家库 player_modules 里，模块名 daily_reward；不发给客户端，客户端看到的是协议里的 DailyRewardData）。
+// 规矩照协议：只加字段，编号不改、不复用，删掉的写 reserved。改完在服务器仓库跑同步工具重新生成 C#（dotnet run tools/sync-from-client.cs）。
+syntax = "proto3";
+
+package junoframework.save.daily_reward;
+
+option csharp_namespace = "JunoFramework.Server.Logic.DailyReward";
+
+message DailyRewardSave {
+  int32 claimed_days = 1;   // 这一轮领了几天
+  int64 last_claim_day = 2; // 最后一次领的是哪一天（ServerTime.DayOf；0 = 没领过）。拨快时领了再拨回，会比今天晚：算今天领过
+}

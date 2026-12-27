@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 5 课 · 远程下载与缓存：下载阶段、重试、流量、验签</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <a href="0004-hot-update.html">← 第 4 课：热更与内容更新</a>
+    <a href="../reference/addressables-junoframework-map.html">速查表 →</a>
+  </div>
+
+  <p class="kicker">第 5 课 · 约 10 分钟</p>
+  <h1>远程下载与缓存：下载阶段、重试、流量、验签</h1>
+  <p class="lead">第 4 课说到补丁在登录前下完。这一课看剩下的下载：进场景前的「基础内容」下载阶段、什么时候会问流量、失败怎么重试、下下来的东西放哪、为什么用之前要先验签。</p>
+
+  <div class="mission-note"><strong>本课要拿下的</strong>：内容寻址缓存 + 先验证再使用、分阶段下载 + 重试 + 离线继续、计量网络先问、全部下载、签名与信任根——JunoFramework 把这些做进了 <code>RemoteContent</code> / <code>FullDownload</code> / <code>VerifiedContentCache</code> 里。</div>
+
+  <h2>热身：回忆第 4 课</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">热身 1. 热更时，玩家那边拿到的核心是什么？</p>
+      <button type="button" class="quiz-opt" data-correct="false">一个重新打包好的完整新安装包</button>
+      <button type="button" class="quiz-opt" data-correct="true">一份新资源目录加上变化了的包</button>
+      <button type="button" class="quiz-opt" data-correct="false">一张新的配置表文件加上新代码</button>
+      <button type="button" class="quiz-opt" data-correct="false">只换一份新资源目录就可以完成</button>
+      <p class="quiz-explain" hidden>热更 = 新 catalog + 内容有变化的那几个资源包。</p>
+    </div>
+    <div class="quiz-q">
+      <p class="q">热身 2. 客户端下载补丁失败（自动重试 2 次后仍失败），会怎样？</p>
+      <button type="button" class="quiz-opt" data-correct="false">直接重启游戏再等下一次的更新</button>
+      <button type="button" class="quiz-opt" data-correct="false">自动删掉旧版本只留新版本重试</button>
+      <button type="button" class="quiz-opt" data-correct="true">显示重试或用旧版本继续的选项</button>
+      <button type="button" class="quiz-opt" data-correct="false">先把新版本激活再补下失败的包</button>
+      <p class="quiz-explain" hidden>下载失败自动重试 2 次；仍失败显示「重试 / 用旧版本继续」。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <h2>先分清几种「下载」</h2>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>什么时候</th><th>下什么</th><th>特点</th></tr></thead>
+    <tbody>
+      <tr><td><strong>登录之前</strong></td><td>热更补丁：<code>patch_manifest.json</code> 里列的包（第 4 课）</td><td>验证完激活新目录，再进登录场景</td></tr>
+      <tr><td><strong>进场景之前</strong>（基础内容）</td><td>场景文件 + 场景文件上 <code>Preload_</code> label 里的资源 + 它们依赖的、本机还没有的包</td><td>下载阶段：有进度条；用流量且量大时先问；失败重试 + 重试按钮</td></tr>
+      <tr><td><strong>悄悄下载</strong></td><td>没放进该场景 <code>Preload_</code> label 的远程资源（第一次被加载到时）</td><td>没有进度条、不问流量；失败只表现为加载失败。所以场景要用的远程资源都要放进它的 label</td></tr>
+      <tr><td><strong>全部下载</strong><br><code>FullDownload</code></td><td>所有还没下载的远程内容</td><td>登录后第一次进主界面问一次 + 主界面常驻入口；后台下载，下完不联网也能玩全部内容。WebGL 不提供</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">框架自己还有两处无进度条的后台下载：远程版 Loading 表现、中文补充字体（<a href="../../manual.md">manual.md §6.3</a>、<a href="../../architecture.md">architecture.md §3.3</a>）。</p>
+
+  <h2>下载阶段：算哪些、什么时候问流量、失败怎么办</h2>
+  <ul>
+    <li><strong>算哪些</strong>：场景本身 + 场景文件上 <code>Preload_</code> label 里的资源 + 它们引用的、本机还没有的资源包。每次换场景都先下载、再加载。</li>
+    <li><strong>流量询问</strong>：用手机流量、且这次要下载的总量 <strong>≥ 50 MB</strong> 时先询问（<code>DownloadConsent</code>）。50 MB 按 1 MB = 1024 × 1024 字节算；「这次要下载的总量」只算这个场景 <code>PreloadLabels</code> 需要、还没缓存的部分。</li>
+    <li><strong>重试</strong>：网络失败自动重试（<code>SystemSettings</code> 默认：catalog 检查重试 1 秒、2 秒；下载重试 2 秒、5 秒），仍失败提示并给「重试」按钮。单体请求（Remote 模板）另设「重试 3 次、超时 30 秒」。</li>
+    <li><strong>启动检查 catalog</strong>：总共最多等 5 秒（含自动重试）；连不上 / 超时就先用本机已有的内容继续，下次启动再检查（普通模式只打警告；开发者模式弹 Retry / Continue）。超时后晚到的结果不用；检查到更新、开始下载新 catalog 以后停不下来（那一步的超时是 catalog 请求超时 30 秒）。</li>
+    <li><strong>错误分类</strong>：<code>DownloadErrorKind</code> = Network / Content / Storage；存储空间不足只能靠关键词认，认不出的算 Network（玩家看到 "Network error" + Retry）。</li>
+  </ul>
+
+  <h2>缓存：下下来的东西放哪</h2>
+  <ul>
+    <li><strong>先写临时文件，校验过才改名</strong>：远程 bundle 先写唯一的 <code>.part</code>，长度 / SHA-256 校验通过才原子改名到<strong>内容寻址缓存</strong> <code>JunoFrameworkContent/files/&lt;sha256&gt;</code>；装载前再按签名索引核对一次。</li>
+    <li><strong>内容寻址</strong>：文件名就是内容哈希 → 同一份内容只存一份；内容没变的包不会重新下。</li>
+    <li><strong>校验不卡界面</strong>：缓存命中 / 下载提交的整包 SHA-256 校验按 1 MB 分帧、串行、可取消（同一时间一个文件在算，多 bundle 排队）。</li>
+    <li><strong>旧版本不自动清</strong>：回退要用，Remote 模板设成「空间不够时才清」；第一个场景成功后由启动协调器清旧版本。</li>
+    <li><strong><code>DownloadAsync</code> 只下载不装载</strong>：走 <code>DownloadDependenciesAsync</code>，由 <code>VerifiedAssetBundleProvider</code> 的 DownloadOnly 路径下载并校验写缓存，不调用 <code>AssetBundle.LoadFromFile</code>——不把 bundle 装进内存；之后正常 <code>LoadAsync</code> 走同一个 location 装载。</li>
+    <li><strong>清缓存</strong>：开发者面板的 Clear Download Cache 只删已验证缓存里非 active / pending 的文件（切场景中拒绝执行）。</li>
+    <li><strong>WebGL 例外</strong>：没有 Caching API / 持久已验证缓存——每次装载前下载到内存、核对 bytes 与 SHA-256、用 <code>AssetBundle.LoadFromMemory</code> 装载；下载大小总报全量，每次进场景都有下载阶段（浏览器 HTTP 缓存可能让请求不发或少传）；不询问流量，Clear Download Cache 不可用。</li>
+  </ul>
+
+  <h2>全部下载：<code>FullDownload</code></h2>
+  <ul>
+    <li><strong>什么时候问</strong>：登录后第一次进主界面由主场景入口调 <code>OfferAsync</code>——这次运行只问一次；同一份远程内容玩家点过 Later 就不再问（关闭窗口、切场景不算点过）；这次启动 catalog 检查没连上服务器就不问、也不算点过 Later。主界面上有常驻入口。</li>
+    <li><strong>做什么</strong>：<code>StartAsync</code> 后台下载，切场景不中断；分批（<code>Bootstrap</code> 按 <code>SystemSettings</code>：现在 8 个包、8 MB）。状态 <code>State</code>：<code>NotChecked</code> / <code>Unsupported</code> / <code>NothingToDownload</code> / <code>Available</code> / <code>Downloading</code> / <code>Paused</code> / <code>Done</code>。</li>
+    <li><strong>出状况</strong>：下载中切到手机流量 → 在一批下完后暂停并询问要不要继续用流量下；网络失败自动重试后暂停；存储空间、内容错误直接暂停；都发飘字（<code>NoticeEvent</code>），不弹挡住游戏的框。</li>
+    <li>WebGL 不支持（<code>IsSupported</code> = false）。</li>
+  </ul>
+
+  <h2>验签：下载的内容是不是发布者签发的</h2>
+  <p>内容签名解决的是「远程内容是不是发布者签发的」。它<strong>不加密、不混淆、不防解包</strong>——DLL 和资源仍然明文可读。（<a href="../../architecture.md">architecture.md §3.3</a>）</p>
+  <ul>
+    <li><strong>发布端</strong>：签名是发布步骤，不是 Unity 构建步骤——<code>content_sign.py sign</code> 读发布根的最终字节再签名，产出 <code>content_index_&lt;序号&gt;.json</code>、<code>.sig</code>、<code>release.json</code>（指针，最后写）和发布台账 <code>signing-ledger.jsonl</code>。私钥只在发布端（<code>--key</code> 或环境变量），仓库只放公钥配置。</li>
+    <li><strong>客户端</strong>：内置公钥 → 启动时取 pointer → 取 index / <code>.sig</code> → 验签 → 解析 / 绑定 / 序号高水位 → 取 catalog / 清单 / 版本要求 → 验 catalog 摘要 → 注册手动 locator → 按索引下载远程 bundle。</li>
+    <li><strong>拒绝而不是降级</strong>：任何签名、绑定、摘要、序号、条目不符都在解析 / 注册 / 装载前拒绝；失败只回退到已验证旧版本或安装包基线，<strong>不会静默退回无签名裸包</strong>。</li>
+    <li><strong>轮换</strong>：正常换钥由旧根签 <code>key_rotation_&lt;epoch&gt;.json</code>；旧钥签的内容、重放、epoch 降级都拒绝；私钥丢失只能发新安装包换信任根。</li>
+  </ul>
+
+  <h2>要点回顾</h2>
+  <ul>
+    <li><strong>分阶段下载</strong>：登录前补丁（<code>patch_manifest.json</code>）；进场景前基础内容（场景 + <code>Preload_</code> label + 依赖）；全部下载后台分批。</li>
+    <li><strong>内容寻址缓存</strong>：临时文件 → 校验 → 原子改名到 <code>JunoFrameworkContent/files/&lt;sha256&gt;</code> → 用时再核对；文件名 = 内容哈希。</li>
+    <li><strong>重试与询问</strong>：catalog 检查最多等 5 秒；下载失败自动重试（2 秒、5 秒）；手机流量且 ≥ 50 MB 先问。</li>
+    <li><strong>签名</strong>：内置公钥验签、绑定索引；不符即拒绝（fail closed），回退已验证旧版本或安装包基线；不防解包。</li>
+  </ul>
+  <p class="note">JunoFramework 内部名：<code>RemoteContent</code>、<code>FullDownload</code>、<code>DownloadConsent</code>、<code>DownloadErrorClassifier</code>、<code>AssetDownloadException</code> / <code>DownloadErrorKind</code>、<code>VerifiedAssetBundleProvider</code>、<code>VerifiedContentCache</code>、<code>PatchManifestLoader</code>、<code>StageVerifiedCatalogAsync</code> / <code>ActivateStagedCatalog</code> / <code>RestoreStartupCatalog</code>；签名工具 <code>Tools/content_sign.py</code>、<code>release.json</code>、<code>content_index_*.json</code>、<code>ProjectSettings/JunoFrameworkContentSigning.json</code>。</p>
+
+  <h2>小测（点选项，立即出结果）</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">1. 按 JunoFramework 的流程，<code>patch_manifest.json</code> 里列的补丁包什么时候下载？</p>
+      <button type="button" class="quiz-opt" data-correct="true">登录之前和验证激活一起完成</button>
+      <button type="button" class="quiz-opt" data-correct="false">第一次用到这个资源时悄悄下</button>
+      <button type="button" class="quiz-opt" data-correct="false">进入对应场景前的下载阶段里</button>
+      <button type="button" class="quiz-opt" data-correct="false">第一次进主界面之后后台下载</button>
+      <p class="quiz-explain" hidden>补丁在登录前统一下载、验证、激活；进场景前的下载阶段下的是「基础内容」（从没下过的包）。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">2. 进场景前的下载阶段，什么时候会先问玩家要不要用流量？</p>
+      <button type="button" class="quiz-opt" data-correct="false">只要这次要下载就会先问一次</button>
+      <button type="button" class="quiz-opt" data-correct="true">手机流量且本次下载超五十兆</button>
+      <button type="button" class="quiz-opt" data-correct="false">只有下载失败重试的时候才问</button>
+      <button type="button" class="quiz-opt" data-correct="false">只有超过五百兆才会问一次的</button>
+      <p class="quiz-explain" hidden>用手机流量、且这次要下载的总量 ≥ 50 MB 时先询问；只算这个场景 <code>PreloadLabels</code> 需要、还没缓存的部分。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">3. 下载到本机的远程 bundle，验证通过后怎么存？</p>
+      <button type="button" class="quiz-opt" data-correct="false">按原文件名放进安装包目录里</button>
+      <button type="button" class="quiz-opt" data-correct="false">由浏览器缓存自动管理不落盘</button>
+      <button type="button" class="quiz-opt" data-correct="true">写进内容寻址缓存用哈希命名</button>
+      <button type="button" class="quiz-opt" data-correct="false">放内存里等下次进场景再写出</button>
+      <p class="quiz-explain" hidden>先写唯一 <code>.part</code>，长度 / SHA-256 校验通过才原子改名到 <code>JunoFrameworkContent/files/&lt;sha256&gt;</code>；装载前再按签名索引核对。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">4. 签名索引和客户端内置公钥解决的是下面哪一类问题？</p>
+      <button type="button" class="quiz-opt" data-correct="false">防止玩家把资源包内容解出来</button>
+      <button type="button" class="quiz-opt" data-correct="false">减小下载文件体积和流量消耗</button>
+      <button type="button" class="quiz-opt" data-correct="false">加快下载速度和失败重试处理</button>
+      <button type="button" class="quiz-opt" data-correct="true">远程内容是不是发布者签发的</button>
+      <p class="quiz-explain" hidden>签名只回答「是不是发布者签发的」；不加密、不混淆、不防解包。任何不符都在解析 / 注册 / 装载前拒绝（fail closed）。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <div class="source">
+    <h2>一手来源</h2>
+    <ul>
+      <li>JunoFramework：<code>docs/architecture.md</code> §3.3（下载与热更、内容签名）；<code>docs/manual.md</code> §6.3、§6.4（热更、正式发布）</li>
+      <li>JunoFramework 代码：<code>client/Assets/Scripts/Game/Loading/RemoteContent.cs</code>、<code>client/Assets/Scripts/Game/Loading/FullDownload.cs</code>、<code>client/Assets/Scripts/Core/Assets/VerifiedContentCache.cs</code>、<code>client/Assets/Scripts/Core/Assets/VerifiedAssetBundleProvider.cs</code>、<code>client/Assets/Scripts/Game/SystemSettings.cs</code>、<code>client/Assets/Scripts/Core/Assets/AddressablesAssetManager.cs</code></li>
+      <li>Unity：<a href="https://docs.unity3d.com/Packages/com.unity.addressables@1.21/manual/AddressableAssetsOverview.html">Addressables 1.21 — Addressables overview</a>（Content catalogs、hash 文件）</li>
+    </ul>
+  </div>
+
+  <div class="ask"><strong>有不清楚的，直接问我。</strong>可以追问「为什么网络错误和存储错误要分开」「WebGL 为什么每次都要重新下载」。准备好了说「继续」，下一课讲：<strong>JunoFramework 资源加载地图</strong>——类、菜单、文件都在哪。</div>
+
+  <footer>课程 5 · JunoFramework 资源加载学习手册</footer>
+</main>
+</body>
+</html>

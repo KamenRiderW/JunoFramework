@@ -1,0 +1,23 @@
+{
+    "name": "JunoFramework.Game.AppUpdate",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Core.Assets",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Contracts",
+        "UniTask",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || JUNOFRAMEWORK_MODULE_GAME_APP_UPDATE"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

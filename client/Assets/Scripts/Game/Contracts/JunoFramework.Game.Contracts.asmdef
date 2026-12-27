@@ -1,0 +1,21 @@
+{
+    "name": "JunoFramework.Game.Contracts",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Core.Assets",
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Core.Events",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll"
+    ],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

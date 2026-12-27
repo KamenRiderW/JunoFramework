@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d017cc6a5b22a248a6604139e8a3607, type: 3}
+  m_Name: SandboxSounds
+  m_EditorClassIdentifier: 
+  _entries:
+  - Name: SandboxHum
+    Kind: 1
+    Clips:
+    - {fileID: 8300000, guid: 8ee2ecac20d8dd440a42448c7b2815f0, type: 3}
+    Volume: 0.8
+    Pitch: {x: 1, y: 1}
+    MaxInstances: 2
+    MinInterval: 0
+    MinDistance: 3
+    MaxDistance: 15
+    Rolloff: 0
+  - Name: SandboxOrb
+    Kind: 1
+    Clips:
+    - {fileID: 8300000, guid: 2ab673b60d550ff468db920a0721fe52, type: 3}
+    Volume: 0.8
+    Pitch: {x: 1, y: 1}
+    MaxInstances: 1
+    MinInterval: 0
+    MinDistance: 2
+    MaxDistance: 20
+    Rolloff: 0
+  - Name: SandboxJump
+    Kind: 1
+    Clips:
+    - {fileID: 8300000, guid: 43cae16f3789172468330c17bb056d06, type: 3}
+    Volume: 1
+    Pitch: {x: 1, y: 1}
+    MaxInstances: 2
+    MinInterval: 0.05
+    MinDistance: 2
+    MaxDistance: 20
+    Rolloff: 0

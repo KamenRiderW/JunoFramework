@@ -1,0 +1,127 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Test
+  m_EditorClassIdentifier: 
+  m_GroupName: Test
+  m_Data:
+    m_SerializedData: []
+  m_GUID: 07d13b0cb03b0724780355f38069750c
+  m_SerializeEntries:
+  - m_GUID: 094655b43d77a3349a39d86bf585a82b
+    m_Address: Test/TestUiWindow
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 099df204ce907fb4abc22e01f33e17e8
+    m_Address: Test/TestLoadingView
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 235ced3aaa2ca3944b246f92cd3bdd1c
+    m_Address: Test/CodeTest/Prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 264238a1a954e2a45b93eedafe9b94be
+    m_Address: Test/PerfEmpty
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 34eee4ea382c96a41b89d49709a5e775
+    m_Address: Test/LoadingInterfaceFixture
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 6bbaf266b005b36499955a64a70acf14
+    m_Address: Test/TestCube
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Test
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 763a642baf8fea84f8e78b4df5ee37fb
+    m_Address: Test/TestBackpack
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 8444e1f1553f5e141a6996b20c49f9b6
+    m_Address: Test/TestLoadingInterface
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 984788f250a33ec46a1dfffbb7c6d1ee
+    m_Address: Test/TestPoolItem
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Test
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 99c9720ab356a0642a771bea13969a05
+    m_Address: Test/SampleScene
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TestScene
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9a95ae28e93085349928a27ddebc359b
+    m_Address: Test/TestSprite
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Test
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9ae2ece35d2ab8b4791a42cdb7bac936
+    m_Address: Test/PreloadFlowTest
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TestScene
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ab7faa3b62e7247478fb3f2f3a09d6c3
+    m_Address: Test/BenchEnemy
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b1d5add14357a9d4bb0f7a161b2341a7
+    m_Address: Test/CodeTest/Data
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: cdd26dfdbc8c8e74ea7cd13fc180d92a
+    m_Address: Test/TestPoolUi
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_Test
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e8ed11eefc3c8ff4d91af5f290898ea8
+    m_Address: Test/TestUiPopup
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e96b87195b16d9745a07f5fae4bc04af
+    m_Address: Test/Sandbox
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eb7eafba08d098a498c5f9dbc255afd4
+    m_Address: Test/TestBackpackPlain
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f26bc9e9e9af7f64a90eddb54a0c84ea
+    m_Address: Test/TestSceneItem
+    m_ReadOnly: 0
+    m_SerializedLabels:
+    - Preload_TestScene
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 62307c462e004e046bd891419f586b22, type: 2}
+    - {fileID: 11400000, guid: 971069bbc6e77e8459ea47d12a2474dc, type: 2}

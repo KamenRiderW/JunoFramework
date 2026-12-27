@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>第 2 课 · 一个资源的一生：引用计数、作用域、对象池</title>
+<link rel="stylesheet" href="../assets/course.css">
+<script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main class="page">
+  <div class="topbar">
+    <a href="0001-addressables-four-words.html">← 第 1 课：四个词</a>
+    <a href="../reference/addressables-junoframework-map.html">速查表 →</a>
+  </div>
+
+  <p class="kicker">第 2 课 · 约 10 分钟</p>
+  <h1>一个资源的一生：引用计数、作用域、对象池</h1>
+  <p class="lead">第 1 课认了四个词（地址 / 标签 / 分组 / 清单）。这一课跟着资源走完运行时那一段：怎么「要」它、谁记着它在用、什么时候卸掉、反复出现的东西怎么不卡。</p>
+
+  <div class="mission-note"><strong>本课的位置</strong>：引用计数 + 作用域是资源管理的<strong>所有权模型</strong>；JunoFramework 的 <code>AssetScope</code> / <code>AssetHandle</code> 是这套模型在 Unity 里的实现。</div>
+
+  <h2>热身：先回忆第 1 课（别翻回去）</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">热身 1. JunoFramework 的 key（如 <code>Scene/Main</code>）对应 Addressables 的哪个词？</p>
+      <button type="button" class="quiz-opt" data-correct="true">Address</button>
+      <button type="button" class="quiz-opt" data-correct="false">Label</button>
+      <button type="button" class="quiz-opt" data-correct="false">Group</button>
+      <button type="button" class="quiz-opt" data-correct="false">Catalog</button>
+      <p class="quiz-explain" hidden>Address（地址）：代码按名字要资源用的稳定字符串；JunoFramework 里就是 key。</p>
+    </div>
+    <div class="quiz-q">
+      <p class="q">热身 2. <code>Preload_Main</code> 这种 label 是做什么用的？</p>
+      <button type="button" class="quiz-opt" data-correct="false">给每个资源一个稳定的名字</button>
+      <button type="button" class="quiz-opt" data-correct="false">表示它属于哪一个分组管理</button>
+      <button type="button" class="quiz-opt" data-correct="true">批量下载并预加载一批资源</button>
+      <button type="button" class="quiz-opt" data-correct="false">指定资源包在磁盘上的位置</button>
+      <p class="quiz-explain" hidden>label 不标识资源，只做批量：切场景前按它下载、进场景前按它预加载。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <h2>运行时的一条五步链</h2>
+  <p>JunoFramework 的代码不直接向 Addressables 要资源，而是经过一层<b>资源管理</b>。资源按<b>作用域</b>管：作用域像一个袋子，经它要的资源都记在里面，作用域结束时一起还。（来源：<a href="../../architecture.md">architecture.md §3.1</a>）</p>
+
+  <div class="flow">
+    <div class="flow-step"><span class="n">1</span><div><strong>先有一个作用域</strong><p>用资源的一方（<code>SceneLoader</code>、UI 系统、业务代码）先建或拿一个作用域。</p></div></div>
+    <div class="flow-step"><span class="n">2</span><div><strong>经作用域要一个 key</strong><p><code>await scope.LoadAsync&lt;T&gt;(key)</code> 或 <code>Services.Assets.LoadAsync&lt;T&gt;(key)</code> → 拿到 <code>AssetHandle&lt;T&gt;</code>。作用域记下「这个是我要的」。</p></div></div>
+    <div class="flow-step"><span class="n">3</span><div><strong>资源管理：引用数 +1</strong><p>已经在内存里就直接给。同一个资源第二次被要（引用数 1 → 2），不重新加载。</p></div></div>
+    <div class="flow-step"><span class="n">4</span><div><strong>第一次要：向 Addressables 要</strong><p>查 <strong>Catalog</strong>，把资源所在的<strong>资源包</strong>（连同依赖包）加载进内存，取出资源。</p></div></div>
+    <div class="flow-step"><span class="n">5</span><div><strong>还：倒过来走</strong><p>作用域结束 → 名下每个资源引用数 −1 → 减到 0 才告诉 Addressables「不用了」→ <strong>一个资源包里的东西都没人要了，整个包卸掉</strong>（下载缓存里的文件还在，下次不用重新下载）。</p></div></div>
+  </div>
+
+  <p class="note">三句话记住：作用域只是一张清单；<strong>资源本身在内存里只有一份</strong>；引用数是资源管理替每个资源记的「要了几次、还了几次」。</p>
+
+  <h2>四种作用域，谁建、装什么、什么时候还</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr><th>作用域</th><th>谁建</th><th>装着什么</th><th>什么时候还</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>全程作用域</strong><br><code>Services.PersistentScope</code></td>
+        <td>启动时建</td>
+        <td><code>Boot</code> label 的资源；跨场景要一直留着的（主字体、样式表、全局音效表、输入配置）</td>
+        <td>整个游戏运行期间都不还</td>
+      </tr>
+      <tr>
+        <td><strong>场景作用域</strong><br><code>SceneEntry.Scope</code></td>
+        <td><code>SceneLoader</code>，每进一个场景建一个</td>
+        <td>场景文件上那些 <code>Preload_</code> label 里的资源；场景入口准备阶段建的对象池</td>
+        <td>换到下一个场景、这个场景销毁时</td>
+      </tr>
+      <tr>
+        <td><strong>窗口作用域</strong></td>
+        <td>UI 系统，每打开一个窗口建一个</td>
+        <td>这个窗口的预制体</td>
+        <td>关窗口时；换场景时 UI 系统关掉窗口栈里的所有窗口</td>
+      </tr>
+      <tr>
+        <td><strong>代码自己建</strong><br><code>Services.Assets.CreateScope(name)</code></td>
+        <td>写那段代码的人</td>
+        <td>一场战斗这类有始有终的；零散一次性的也可以拿句柄自己还</td>
+        <td>代码自己 <code>Dispose()</code>；<strong>漏了就是泄漏</strong></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">别和「层」搞混：层（启动层 / 常驻层 / 按需层）只管进不进安装包，和资源在不在内存里无关——<code>UI</code> 是常驻层，离开主场景时照样卸掉。</p>
+
+  <h2>例子：成长窗口的预制体（引用数 1 → 2 → 1 → 0）</h2>
+  <div class="flow">
+    <div class="flow-step"><span class="n">1</span><div><strong>进主场景：预加载 <code>Preload_Main</code></strong><p>成长窗口预制体进了<strong>场景作用域</strong>，引用数 1。</p></div></div>
+    <div class="flow-step"><span class="n">2</span><div><strong>点「成长」</strong><p>界面系统建一个<strong>窗口作用域</strong>，再要一次同一个预制体：已经在内存，当帧拿到；引用数 2。</p></div></div>
+    <div class="flow-step"><span class="n">3</span><div><strong>关成长窗口</strong><p>窗口作用域还掉 → 引用数 1；预制体还在内存里，再打开还是当帧拿到。</p></div></div>
+    <div class="flow-step"><span class="n">4</span><div><strong>离开主场景</strong><p>场景作用域还掉 → 引用数 0 → <code>UI</code> 分组的资源包没人用了，整个卸掉；回主场景时从设备上再读一遍，不用重新下载。</p></div></div>
+  </div>
+  <p>一次性的加载则直接拿句柄，<code>Dispose()</code> 就是「还」：</p>
+  <pre><code>using (var handle = await Services.Assets.LoadAsync&lt;TextAsset&gt;(AssetKeys.Config_Items, ct))
+{
+    ParseItems(handle.Asset.text);
+}   // 离开 using 时 Dispose：引用数 −1</code></pre>
+  <p class="note">同一个 <code>(key, 类型)</code> 共享一次加载；<code>AssetHandle&lt;T&gt;</code> 有 <code>Asset</code>（释放后为 null）、<code>IsReleased</code>、<code>Dispose()</code>（引用数 −1，重复调用安全）。来源：<a href="../../architecture.md">architecture.md §3.1</a>、<code>client/Assets/Scripts/Core/Assets/AssetHandle.cs</code>。</p>
+
+  <h2>对象池：反复出现的东西</h2>
+  <p>子弹、火花、靶子这类频繁出现又消失的东西，每次新建、销毁会卡。<code>PrefabPool</code> 把用完的物体收起来，下次直接拿出来用。（来源：<a href="../../architecture.md">architecture.md §3.1</a>、<code>client/Assets/Scripts/Core/Pooling/PrefabPool.cs</code>）</p>
+  <ul>
+    <li><strong>挂在哪</strong>：<code>PrefabPool.CreateAsync(scope, key, options)</code> 加载 Prefab、建池、<strong>登记到作用域</strong>。作用域按登记倒序释放，所以池先于 Prefab 销毁，不会出现「实例还在、Prefab 已卸载」。</li>
+    <li><strong>预热</strong>：<code>PrewarmAsync(count, perFrame: 4)</code>，每帧建几个，Loading 期间不卡；预热出的实例还没激活过（<code>Awake</code> / <code>OnEnable</code> 第一次 <code>Get</code> 才跑）。</li>
+    <li><strong>取出 / 放回</strong>：<code>Get</code> / <code>Release</code>；离开场景前在 <code>SceneEntry.OnExit</code> 里 <code>ReleaseAll()</code> 收回归还在用的；没收回去的，池销毁时一起销毁并打黄字 <code>[Pool] … disposed with N instance(s) still in use</code>。</li>
+    <li><strong>重置</strong>：池只恢复位置、旋转、缩放；粒子、拖尾、动画挂 <code>PooledEffect</code> 自动重置；打靶的火花靠 Release When Particles Finish 自己回池。</li>
+    <li><strong>边界</strong>：实例化出来的物体<strong>不归作用域管</strong>——要自己销毁，或者交给池。</li>
+  </ul>
+
+  <h2>不释放会怎样，怎么查</h2>
+  <p>资源一直占着内存，换几次场景内存只涨不降。查法（<a href="../../architecture.md">architecture.md §3.1</a>）：</p>
+  <ul>
+    <li><strong>编辑器</strong>：<code>JunoFramework/资源/已加载资源窗口</code> 列出每个已加载资源的 key、类型、引用数；换场景后该消失的还在、引用数一直涨，就是有地方没还。它不显示是谁要的——把 key 交给 AI 助手或同事，查哪段代码要了没还。</li>
+    <li><strong>开发包</strong>：DEV → Benchmarks → <code>Perf Tour</code> 往返几轮，每轮记下已加载的资源数和资源包数，越来越多就是泄漏。</li>
+  </ul>
+  <p class="note">规矩：<strong>不要直接用 Addressables</strong>，只走 JunoFramework 的接口（<code>IAssetManager</code> / <code>AssetScope</code> / <code>AssetHandle</code>）。这样 Addressables 的坑（加载开始后停不下来、热更程序集里的资源类型 catalog 认不出等）都在一处处理，以后换底层也只改这一处（<a href="../../architecture.md">architecture.md §3.1</a>）。</p>
+
+  <h2>要点回顾</h2>
+  <ul>
+    <li><strong>引用计数</strong>：同一资源多处要只加载一次，引用归零才卸；要还的是句柄（<code>AssetHandle&lt;T&gt;.Dispose()</code>）。</li>
+    <li><strong>作用域</strong>：一批资源挂在有明确生命周期的容器上（场景 / 窗口 / 一局）；作用域结束，名下每个资源引用 −1。</li>
+    <li><strong>卸载粒度跟包走</strong>：包里的东西都没人用了，整个包才卸掉。</li>
+    <li><strong>模板 vs 实例</strong>：加载的资产是模板；实例不归作用域管，要自己销毁或交给池。</li>
+    <li><strong>池化 + 预热</strong>：频繁生成 / 销毁的用 <code>PrefabPool</code>；预热放在加载阶段、分批做。</li>
+  </ul>
+  <p class="note">以下名字是 JunoFramework / Unity 的：<code>IAssetManager</code> / <code>AssetScope</code> / <code>AssetHandle&lt;T&gt;</code> / <code>PrefabPool</code> / <code>SceneEntry</code> 是框架自己的封装；Addressables 原生有 <code>Addressables.InstantiateAsync</code>、<code>Release</code> / <code>ReleaseInstance</code>、<code>AssetReference</code> 等。</p>
+
+  <h2>小测（点选项，立即出结果）</h2>
+  <div class="quiz" data-quiz>
+    <div class="quiz-q">
+      <p class="q">1. 同一个资源被两个地方各要了一次。它什么时候才真正被卸掉？</p>
+      <button type="button" class="quiz-opt" data-correct="false">其中一方先还掉时就会卸掉</button>
+      <button type="button" class="quiz-opt" data-correct="false">第一次加载完立刻自动卸掉</button>
+      <button type="button" class="quiz-opt" data-correct="true">两处都还掉引用数归零才卸</button>
+      <button type="button" class="quiz-opt" data-correct="false">两处都不用了当天就会卸掉</button>
+      <p class="quiz-explain" hidden>引用数记着「要了几次、还了几次」；减到 0 才告诉 Addressables 不用了；而且要等它所在的资源包里没有任何资源在用时，整个包才卸掉。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">2. 进主场景预加载后、打开成长窗口、关掉窗口、离开主场景——成长窗口预制体的引用数依次是？</p>
+      <button type="button" class="quiz-opt" data-correct="true">1 → 2 → 1 → 0</button>
+      <button type="button" class="quiz-opt" data-correct="false">1 → 1 → 1 → 0</button>
+      <button type="button" class="quiz-opt" data-correct="false">0 → 1 → 0 → 0</button>
+      <button type="button" class="quiz-opt" data-correct="false">1 → 2 → 2 → 1</button>
+      <p class="quiz-explain" hidden>预加载进场景作用域（1）→ 打开窗口，窗口作用域再要一次（2）→ 关窗口还一次（1）→ 离开主场景时作用域还掉（0）→ UI 包没人用了，整个卸掉。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">3. 按 JunoFramework 的规矩，场景入口建好的 <code>PrefabPool</code> 应该挂在哪里？</p>
+      <button type="button" class="quiz-opt" data-correct="false">挂在全程作用域，整个游戏运行期间都不还</button>
+      <button type="button" class="quiz-opt" data-correct="false">挂在窗口作用域，关掉窗口的时候就会释放</button>
+      <button type="button" class="quiz-opt" data-correct="false">不挂作用域里，由场景入口自己记得去释放</button>
+      <button type="button" class="quiz-opt" data-correct="true">挂在场景作用域，离开场景的时候一起释放</button>
+      <p class="quiz-explain" hidden>池用 <code>PrefabPool.CreateAsync(Scope, …)</code> 挂在场景作用域上：作用域按登记倒序释放，池先于 Prefab 销毁；<code>SceneEntry.OnExit</code> 里用 <code>ReleaseAll()</code> 把在用的收回。</p>
+    </div>
+
+    <div class="quiz-q">
+      <p class="q">4. 下面哪一个加载结果用完必须 <code>Dispose()</code>，才会把引用数减一？</p>
+      <button type="button" class="quiz-opt" data-correct="false">AssetScope</button>
+      <button type="button" class="quiz-opt" data-correct="true">AssetHandle</button>
+      <button type="button" class="quiz-opt" data-correct="false">PrefabPool</button>
+      <button type="button" class="quiz-opt" data-correct="false">AssetKeys</button>
+      <p class="quiz-explain" hidden><code>AssetHandle&lt;T&gt;</code> 是引用计数句柄，必须 <code>Dispose()</code>；<code>AssetScope</code> 是作用域（Dispose 时释放名下所有句柄）；<code>PrefabPool</code> 是对象池；<code>AssetKeys</code> 是生成的 key 常量。</p>
+    </div>
+    <p class="quiz-score"></p>
+  </div>
+
+  <div class="source">
+    <h2>一手来源</h2>
+    <ul>
+      <li>JunoFramework：<code>docs/architecture.md</code> §3.1（接口与使用面：<code>IAssetManager</code>、<code>AssetScope</code>、<code>AssetHandle&lt;T&gt;</code>、<code>PrefabPool</code>）</li>
+      <li>JunoFramework 代码：<code>client/Assets/Scripts/Core/Assets/</code>（<code>AssetScope.cs</code>、<code>AssetHandle.cs</code>、<code>IAssetManager.cs</code>）、<code>client/Assets/Scripts/Core/Pooling/PrefabPool.cs</code>、<code>client/Assets/Scripts/Game/Loading/SceneLoader.cs</code>、<code>client/Assets/Scripts/Game/Services.cs</code></li>
+    </ul>
+  </div>
+
+  <div class="ask"><strong>有不清楚的，直接问我。</strong>可以追问「为什么不让业务直接用 Addressables」「<code>PersistentScope</code> 里都放什么」。准备好了说「继续」，下一课讲：<strong>分组与打包边界</strong>——为什么一组一个包、层 / 分发方式、Append Hash、重复依赖与 <code>Shared_*</code>。</div>
+
+  <footer>课程 2 · JunoFramework 资源加载学习手册</footer>
+</main>
+</body>
+</html>

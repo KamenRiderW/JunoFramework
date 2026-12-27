@@ -1,0 +1,184 @@
+using Luban;
+
+{{
+    # JunoFramework 改过的模板（原版是 Luban 5.1.0 的 Templates/cs-bin/table.sbn），改了两处：
+    # 1. map 表的 Get / 索引器找不到 key 时打一次 [Table] 错误（TableLog.MissingKey，同一个 key 只打一次）、返回 null，原版是抛 KeyNotFoundException；
+    #    GetOrDefault 照旧不打日志。list 表的 Get / GetByXxx 原版就是找不到返回 null，没改。
+    # 2. 单例表（mode=one）允许 0 条（表读不了时 TableLoad 用空数据建它）：这时 Data 是 null、各个值是默认值；原版 0 条会抛异常。
+    key_type = __table.key_ttype
+    value_type =  __table.value_ttype
+
+    func index_type_name
+        ret (declaring_type_name $0.type)
+    end
+
+    func table_union_map_type_name
+        ret 'System.Collections.Generic.Dictionary<(' + (array.each __table.index_list @index_type_name | array.join ', ') + '), ' + (declaring_type_name value_type)  + '>'
+    end
+
+    func table_key_list
+        varName = $0
+        indexList = __table.index_list |array.each do; ret varName + '.' + (format_property_name __code_style $0.index_field.name); end;
+        ret array.join indexList ', '
+    end
+
+    func table_param_def_list
+        paramList = __table.index_list |array.each do; ret (declaring_type_name $0.type) + ' ' + $0.index_field.name; end
+        ret array.join paramList ', '
+    end
+
+    func table_param_name_list
+        paramList = __table.index_list |array.each do; ret $0.index_field.name; end
+        ret array.join paramList ', '
+    end
+}}
+{{namespace_with_grace_begin __namespace_with_top_module}}
+{{~if __table.comment != '' ~}}
+/// <summary>
+/// {{escape_comment __table.comment}}
+/// </summary>
+{{~end~}}
+public partial class {{__name}}
+{
+    {{~if __table.is_map_table ~}}
+    private readonly System.Collections.Generic.Dictionary<{{declaring_type_name key_type}}, {{declaring_type_name value_type}}> _dataMap;
+    private readonly System.Collections.Generic.List<{{declaring_type_name value_type}}> _dataList;
+
+    public {{__name}}(ByteBuf _buf)
+    {
+        int n = _buf.ReadSize();
+        _dataMap = new System.Collections.Generic.Dictionary<{{declaring_type_name key_type}}, {{declaring_type_name value_type}}>(n);
+        _dataList = new System.Collections.Generic.List<{{declaring_type_name value_type}}>(n);
+        for(int i = n ; i > 0 ; --i)
+        {
+            {{declaring_type_name value_type}} _v;
+            {{deserialize '_buf' '_v' value_type}}
+            _dataList.Add(_v);
+            _dataMap.Add(_v.{{format_property_name __code_style __table.index_field.name}}, _v);
+        }
+    }
+
+    public System.Collections.Generic.IReadOnlyDictionary<{{declaring_type_name key_type}}, {{declaring_type_name value_type}}> DataMap => _dataMap;
+    public System.Collections.Generic.IReadOnlyList<{{declaring_type_name value_type}}> DataList => _dataList;
+
+{{~if value_type.is_dynamic~}}
+    public T GetOrDefaultAs<T>({{declaring_type_name key_type}} key) where T : {{declaring_type_name value_type}} => _dataMap.TryGetValue(key, out var v) ? (T)v : default;
+    public T GetAs<T>({{declaring_type_name key_type}} key) where T : {{declaring_type_name value_type}} => (T)Get(key);
+{{~end~}}
+    /// <summary>找不到时返回 null，不打日志。</summary>
+    public {{declaring_type_name value_type}} GetOrDefault({{declaring_type_name key_type}} key) => _dataMap.TryGetValue(key, out var v) ? v : default;
+
+    /// <summary>找不到时打一次 [Table] 错误（同一个 key 只打一次）、返回 null。</summary>
+    public {{declaring_type_name value_type}} Get({{declaring_type_name key_type}} key)
+    {
+        if (_dataMap.TryGetValue(key, out var v)) return v;
+        global::JunoFramework.Game.Tables.TableLog.MissingKey("{{__table.full_name}}", key);
+        return default;
+    }
+
+    public {{declaring_type_name value_type}} this[{{declaring_type_name key_type}} key] => Get(key);
+
+    public void ResolveRef({{__manager_name}} tables)
+    {
+        {{~if is_bean_need_resolve_ref value_type ~}}
+        foreach(var _v in _dataList)
+        {
+            _v.ResolveRef(tables);
+        }
+        {{~end~}}
+    }
+
+        {{~else if __table.is_list_table ~}}
+    private readonly System.Collections.Generic.List<{{declaring_type_name value_type}}> _dataList;
+
+    {{~if __table.is_union_index~}}
+    private {{table_union_map_type_name}} _dataMapUnion;
+    {{~else if !__table.index_list.empty?~}}
+    {{~for idx in __table.index_list~}}
+    private System.Collections.Generic.Dictionary<{{declaring_type_name idx.type}}, {{declaring_type_name value_type}}> _dataMap_{{idx.index_field.name}};
+    {{~end~}}
+    {{~end~}}
+
+    public {{__name}}(ByteBuf _buf)
+    {
+        int n = _buf.ReadSize();
+        _dataList = new System.Collections.Generic.List<{{declaring_type_name value_type}}>(n);
+        for(int i = n ; i > 0 ; --i)
+        {
+            {{declaring_type_name value_type}} _v;
+            {{deserialize '_buf' '_v' value_type}}
+            _dataList.Add(_v);
+        }
+    {{~if __table.is_union_index~}}
+        _dataMapUnion = new {{table_union_map_type_name}}(n);
+        foreach(var _v in _dataList)
+        {
+            _dataMapUnion.Add(({{table_key_list "_v"}}), _v);
+        }
+    {{~else if !__table.index_list.empty?~}}
+    {{~for idx in __table.index_list~}}
+        _dataMap_{{idx.index_field.name}} = new System.Collections.Generic.Dictionary<{{declaring_type_name idx.type}}, {{declaring_type_name value_type}}>(n);
+    {{~end~}}
+        foreach(var _v in _dataList)
+        {
+    {{~for idx in __table.index_list~}}
+            _dataMap_{{idx.index_field.name}}.Add(_v.{{format_property_name __code_style idx.index_field.name}}, _v);
+    {{~end~}}
+        }
+    {{~end~}}
+    }
+
+    public System.Collections.Generic.IReadOnlyList<{{declaring_type_name value_type}}> DataList => _dataList;
+
+    {{~if __table.is_union_index~}}
+    public {{declaring_type_name value_type}} Get({{table_param_def_list}}) => _dataMapUnion.TryGetValue(({{table_param_name_list}}), out {{declaring_type_name value_type}} __v) ? __v : default;
+    {{~else if !__table.index_list.empty? ~}}
+        {{~for idx in __table.index_list~}}
+    public {{declaring_type_name value_type}} GetBy{{format_property_name __code_style idx.index_field.name}}({{declaring_type_name idx.type}} key) => _dataMap_{{idx.index_field.name}}.TryGetValue(key, out {{declaring_type_name value_type}} __v) ? __v : default;
+        {{~end~}}
+    {{~end~}}
+
+    public void ResolveRef({{__manager_name}} tables)
+    {
+        {{~if is_bean_need_resolve_ref value_type ~}}
+        foreach(var _v in _dataList)
+        {
+            _v.ResolveRef(tables);
+        }
+        {{~end~}}
+    }
+    {{~else~}}
+
+     private readonly {{declaring_type_name value_type}} _data;
+
+     /// <summary>表读不了时是 null（各个值是默认值）。</summary>
+     public {{declaring_type_name value_type}} Data => _data;
+
+    public {{__name}}(ByteBuf _buf)
+    {
+        int n = _buf.ReadSize();
+        if (n == 0) return;
+        if (n != 1) throw new SerializationException("table mode=one, but size != 1");
+        {{deserialize '_buf' '_data' value_type}}
+    }
+
+
+    {{~ for field in value_type.def_bean.hierarchy_export_fields ~}}
+{{~if field.comment != '' ~}}
+    /// <summary>
+    /// {{escape_comment field.comment}}
+    /// </summary>
+{{~end~}}
+     public {{declaring_type_name field.ctype}} {{format_property_name __code_style field.name}} => _data != null ? _data.{{format_property_name __code_style field.name}} : default;
+    {{~end~}}
+
+    public void ResolveRef({{__manager_name}} tables)
+    {
+        {{~if is_bean_need_resolve_ref value_type ~}}
+        _data?.ResolveRef(tables);
+        {{~end~}}
+    }
+    {{~end~}}
+}
+
+{{namespace_with_grace_end __namespace_with_top_module}}

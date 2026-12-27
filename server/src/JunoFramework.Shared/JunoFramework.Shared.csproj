@@ -1,0 +1,48 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 从客户端仓库同步来的、两边共用的代码（shared/，只读；同步：dotnet run tools/sync-from-client.cs）。
+       按 Unity 能编译的范围编（.NET Standard 2.1、C# 9）：客户端里同一份源码是 Unity 的 JunoFramework.Protocol、JunoFramework.Shared 程序集。 -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>JunoFramework</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <SharedDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)../../shared'))</SharedDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(SharedDir)**/*.cs" Exclude="$(SharedDir)ServerExport/**" Link="Shared/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- 版本要和客户端仓库 Tools/protoc 的 protoc 对上（protoc 36.2 ↔ 3.36.2）。 -->
+    <PackageReference Include="Google.Protobuf" Version="3.36.2" />
+  </ItemGroup>
+
+  <!-- shared/ 不能手改：按同步时写的 shared/MANIFEST.txt（每个文件的 SHA-256）核对，对不上就编译失败。 -->
+  <Target Name="VerifySharedManifest" BeforeTargets="CoreCompile">
+    <Error Condition="!Exists('$(SharedDir)MANIFEST.txt')" Text="缺 shared/MANIFEST.txt：先从客户端仓库同步（dotnet run tools/sync-from-client.cs）。" />
+    <ItemGroup>
+      <_SharedFile Include="$(SharedDir)**/*" Exclude="$(SharedDir)SOURCE.txt;$(SharedDir)MANIFEST.txt" />
+    </ItemGroup>
+    <GetFileHash Files="@(_SharedFile)" Algorithm="SHA256">
+      <Output TaskParameter="Items" ItemName="_SharedHashed" />
+    </GetFileHash>
+    <ReadLinesFromFile File="$(SharedDir)MANIFEST.txt">
+      <Output TaskParameter="Lines" ItemName="_SharedLine" />
+    </ReadLinesFromFile>
+    <ItemGroup>
+      <_SharedHashed2 Include="@(_SharedHashed)">
+        <Rel>$([MSBuild]::MakeRelative('$(SharedDir)', '%(FullPath)').Replace('\', '/'))</Rel>
+      </_SharedHashed2>
+      <_SharedActual Include="@(_SharedHashed2->'%(FileHash) %(Rel)')" />
+      <_SharedExpected Include="@(_SharedLine)" Condition="!$([System.String]::Copy('%(_SharedLine.Identity)').StartsWith('#'))" />
+      <_SharedMissing Include="@(_SharedExpected)" Exclude="@(_SharedActual)" />
+      <_SharedChanged Include="@(_SharedActual)" Exclude="@(_SharedExpected)" />
+    </ItemGroup>
+    <Error Condition="'@(_SharedMissing)' != '' or '@(_SharedChanged)' != ''"
+           Text="shared/ 和同步记录 shared/MANIFEST.txt 对不上（shared/ 不能手改；改共用的代码要在客户端仓库改，再同步：dotnet run tools/sync-from-client.cs）。记录里有、实际不一样或没有的：@(_SharedMissing, '；')。实际有、记录里没有的：@(_SharedChanged, '；')" />
+  </Target>
+
+</Project>

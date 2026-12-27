@@ -1,0 +1,59 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d017cc6a5b22a248a6604139e8a3607, type: 3}
+  m_Name: Sounds
+  m_EditorClassIdentifier: 
+  _entries:
+  - Name: UiClick
+    Kind: 0
+    Clips:
+    - {fileID: 8300000, guid: 18a2ba7b9783f684fb3ec8838219c9d9, type: 3}
+    Volume: 0.8
+    Pitch: {x: 1, y: 1}
+    MaxInstances: 3
+    MinInterval: 0.05
+    MinDistance: 1
+    MaxDistance: 25
+    Rolloff: 0
+  - Name: UiBack
+    Kind: 0
+    Clips:
+    - {fileID: 8300000, guid: 8a606f2ebbc7ce343817b6eaff1512b1, type: 3}
+    Volume: 0.8
+    Pitch: {x: 1, y: 1}
+    MaxInstances: 3
+    MinInterval: 0.05
+    MinDistance: 1
+    MaxDistance: 25
+    Rolloff: 0
+  - Name: Coin
+    Kind: 0
+    Clips:
+    - {fileID: 8300000, guid: f7c2d1f84d9448c47a4e463287ef0879, type: 3}
+    Volume: 0.9
+    Pitch: {x: 1, y: 1}
+    MaxInstances: 2
+    MinInterval: 0.1
+    MinDistance: 1
+    MaxDistance: 25
+    Rolloff: 0
+  - Name: MenuTheme
+    Kind: 2
+    Clips:
+    - {fileID: 8300000, guid: c8e40effe56050f40b5a34d48e4bab8e, type: 3}
+    Volume: 0.6
+    Pitch: {x: 1, y: 1}
+    MaxInstances: 1
+    MinInterval: 0
+    MinDistance: 1
+    MaxDistance: 25
+    Rolloff: 0

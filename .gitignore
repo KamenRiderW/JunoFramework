@@ -1,0 +1,5 @@
+# 系统与编辑器本机缓存
+.DS_Store
+Thumbs.db
+.vs/
+.idea/

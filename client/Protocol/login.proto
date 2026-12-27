@@ -1,0 +1,44 @@
+// 登录。编号段 1000–1999。
+// 账号密码登录：第一次用某个账号登录时自动注册（角色名 = 账号），之后校验密码。账号名规则 AccountName（两边共用），密码 1–64 个字符。
+// SDK 登录：服务器拿凭证去验证（现在只有开发模式的服务器认 FakeLoginSdk 的令牌）。同一个账号在别处登录时，旧的会话被踢（KICK_REASON_LOGGED_IN_ELSEWHERE）。
+// 表格数据版本（Version.TbVersion）：请求带客户端的、回复带服务器的，对不上时两边各打一条警告、不拦登录。
+syntax = "proto3";
+
+package junoframework.login;
+
+option csharp_namespace = "JunoFramework.Protocol.Login";
+option (junoframework.msg_id_base) = 1000;
+
+import "options.proto";
+import "player.proto";
+
+message PasswordLogin {
+  option (junoframework.msg_id) = 1001;
+  string account = 1;
+  string password = 2;
+  string tables_version = 3; // 客户端的表格数据版本（Version.TbVersion）；和服务器的对不上时服务器打警告
+}
+
+message SdkLogin {
+  option (junoframework.msg_id) = 1002;
+  string channel = 1;
+  string user_id = 2;
+  string token = 3;
+  string tables_version = 4; // 同 PasswordLogin.tables_version
+}
+
+enum LoginResult {
+  LOGIN_RESULT_OK = 0;
+  LOGIN_RESULT_INVALID_INPUT = 1;     // 账号或密码不合规则
+  LOGIN_RESULT_WRONG_PASSWORD = 2;
+  LOGIN_RESULT_INVALID_SDK_TOKEN = 3; // SDK 的凭证没通过验证
+  LOGIN_RESULT_REJECTED = 4;          // 服务器拒绝（这条连接已经登录过了、开发指令模拟的拒绝……）
+}
+
+message LoginReply {
+  option (junoframework.msg_id) = 1003;
+  LoginResult result = 1;
+  junoframework.player.PlayerData player = 2; // 成功时有
+  string message = 3;                    // 给开发者看
+  string tables_version = 4;             // 服务器的表格数据版本（Version.TbVersion，成功时有）；和客户端的对不上时两边打警告
+}

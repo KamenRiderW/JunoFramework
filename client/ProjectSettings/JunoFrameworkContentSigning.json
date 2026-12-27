@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "developmentKeyId": "test-key-1",
+  "productionKeyId": "",
+  "keys": [
+    {
+      "keyId": "test-key-1",
+      "modulus": "lo070GRdQ1ohCt3fkCM+8xFMjKXPItRfrYd5Np6DcKIJkigq6jiOZzumPPZm7S8z0yi4jQeCjvsr3QjHYEXvqjU13IYoyCekvu4iOjnY6wqBlgr5NePCcb7N4lUnQhMe1+thYqBiAV1WE/2gsHcA7T9qO8CvgsMwDYoU5CVv78XNwlsGrU2eIkdKMcGdsAleQY0MdVXsDPml8dXePsXCEeKnNpWScyrkOoQIyaSe+WP4BqXiBLfmOd8drk0wFtMc7E4gKpl4Vz4xx2qkYNXROFsbEr/Ye49An1bBbU3+cruF8zMkqCXtKOK4aAQOjxpvF453Jaci2yFwiJZz2eG2ew==",
+      "exponent": "AQAB",
+      "testOnly": true
+    },
+    {
+      "keyId": "test-key-2",
+      "modulus": "kjgDTVcfIGPIxNluVhkxOqivyEe0YWj+b4eWgDx24fINGZ53+fUH6DfC3a/BLnbMtNIOFiDudrymNRsowF/PJ14r9uTN7w71xmM6cTprYXVYwmynwlOuFtYDXmlfKu6/2IyI9f5us92cb3VU/rYQstXZhc+h/BEyQa/7L2W9RkiajTfI4iw05rYmBWF2xPMqOT4gZvLD5vXNW/A2RPFSGAnQeVZrOImjfVdNSCu1tCj8SiCC1SDU2Ed+6gDIqq7JE0jgGv0DTYwuLAN9EuDSqLH2BN/2z0i8kOqKe/drdabvEMNBIAV+Z51Ty6XxcXeejeHHKST+4S6U3hTzGk8Inw==",
+      "exponent": "AQAB",
+      "testOnly": true
+    },
+    {
+      "keyId": "test-key-3",
+      "modulus": "xJHP8HafM6lfpqc2zAwjXW5fyy9pd+tiCI3MAmPhgqHTKSUsmq6msBXbZhLclHz2Z2QNikb+2xAKdy8WHLDDZ+i0/GuXSC6NKWIGXnacQGPODYHGzbszqu436RqMJiPKnUChiOU2/IfXhYtCwHwNxIg/v/Nl0zv7f9AWPx4K6Q3wDPRwg6vxMeUqY/bzytNIXobF7PeuTHbWKtEdsm86ycjOqv1S93FyvG/oQBcCEf4LCenVloP0LiSQIJgwyMqGrMKLGRUf4M1RY5r6Bvy4l7OSRgbizA1/CbNA1uEC5Dje30MwGDnay8Cf4WJPx26v9DD0UFdek2PGBRDyyYVABQ==",
+      "exponent": "AQAB",
+      "testOnly": true
+    }
+  ],
+  "allowedKinds": [
+    "catalog_*.hash"
+  ]
+}

@@ -1,0 +1,22 @@
+{
+    "name": "JunoFramework.Game.Ads",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Contracts",
+        "JunoFramework.Game.Hot",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || JUNOFRAMEWORK_MODULE_GAME_ADS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

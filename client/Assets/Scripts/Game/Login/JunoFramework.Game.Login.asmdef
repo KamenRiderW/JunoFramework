@@ -1,0 +1,26 @@
+{
+    "name": "JunoFramework.Game.Login",
+    "rootNamespace": "JunoFramework",
+    "references": [
+        "JunoFramework.Core.Diagnostics",
+        "JunoFramework.Core.Events",
+        "JunoFramework.Game",
+        "JunoFramework.Game.Contracts",
+        "JunoFramework.Game.Hot",
+        "JunoFramework.Protocol",
+        "UniTask"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Google.Protobuf.dll"
+    ],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_EDITOR || JUNOFRAMEWORK_MODULE_GAME_LOGIN"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

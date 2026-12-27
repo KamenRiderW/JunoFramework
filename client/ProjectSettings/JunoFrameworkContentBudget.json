@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "warnBytes": 83886080,
+  "groupPrefixes": [],
+  "exemptGroupPrefixes": [
+    "Scene_"
+  ],
+  "exemptGroups": [
+    "Shared_Shaders"
+  ]
+}

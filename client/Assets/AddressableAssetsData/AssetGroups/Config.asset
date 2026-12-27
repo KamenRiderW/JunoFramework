@@ -1,0 +1,65 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bbb281ee3bf0b054c82ac2347e9e782c, type: 3}
+  m_Name: Config
+  m_EditorClassIdentifier: 
+  m_GroupName: Config
+  m_Data:
+    m_SerializedData: []
+  m_GUID: a3ffd53e1bce89c48bff39cae4304a1c
+  m_SerializeEntries:
+  - m_GUID: 17c683eea63eefe45a590480f1194e8a
+    m_Address: Config/Table/Growth/TbExpPack
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 1cc5e40c84160b745b781f78364327c8
+    m_Address: Config/Table/Version/TbVersion
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 44e674ce5b5231845b2a709480454f55
+    m_Address: Config/Table/Example/TbShop
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5bcd30e4e3dbe5841b51647ac7d93d9c
+    m_Address: Config/Table/DailyReward/TbDailyReward
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 9e7f275c15bb47741948b4b53cbf0ca7
+    m_Address: Config/Table/Example/TbItem
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: b3d19f7711ffe8b448681114ca641519
+    m_Address: Config/Table/Growth/TbGrowthGlobal
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: c633b14b03fd165449ef5ee6cc49b2ee
+    m_Address: Config/Table/Growth/TbLevelExp
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: f90b7e45f0ab39b49ba28840cc85312e
+    m_Address: Config/Table/Text/TbText
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  m_ReadOnly: 0
+  m_Settings: {fileID: 11400000, guid: d563349954e49784fbd1ba8e79ec589e, type: 2}
+  m_SchemaSet:
+    m_Schemas:
+    - {fileID: 11400000, guid: 948b3f3963b8413498f340a157b69b5e, type: 2}
+    - {fileID: 11400000, guid: 91e6d5758ab30c244a4ad426000b7d39, type: 2}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- JunoFramework SDK 自己的文字（英文，系统语言不是中文时用）。按名字取（Res.string），名字都以 junoframework_sdk_ 开头。 -->
+<resources>
+    <string name="junoframework_sdk_brand">JunoFramework Account</string>
+    <string name="junoframework_sdk_login_title">Log in</string>
+    <string name="junoframework_sdk_register_title">Create an account</string>
+    <string name="junoframework_sdk_account_hint">Account (letters, digits, _)</string>
+    <string name="junoframework_sdk_password_hint">Password</string>
+    <string name="junoframework_sdk_login_ok">Log in</string>
+    <string name="junoframework_sdk_register_ok">Create</string>
+    <string name="junoframework_sdk_cancel">Cancel</string>
+    <string name="junoframework_sdk_working">Please wait…</string>
+    <string name="junoframework_sdk_error_empty">Enter the account and the password.</string>
+    <string name="junoframework_sdk_error_invalid">Account: 1–32 letters, digits or _. Password: 1–64 characters.</string>
+    <string name="junoframework_sdk_error_taken">This account name is taken.</string>
+    <string name="junoframework_sdk_error_wrong">Wrong account or password.</string>
+    <string name="junoframework_sdk_error_network">Cannot reach the server. Check the network and try again.</string>
+    <string name="junoframework_sdk_error_other">Something went wrong. Try again later.</string>
+    <string name="junoframework_sdk_exit_title">Leave the game?</string>
+    <string name="junoframework_sdk_exit_message">You can also switch to another account.</string>
+    <string name="junoframework_sdk_exit_message_plain">Do you want to quit the game?</string>
+    <string name="junoframework_sdk_exit_quit">Quit</string>
+    <string name="junoframework_sdk_exit_switch">Switch account</string>
+    <string name="junoframework_sdk_float_label">Q</string>
+    <string name="junoframework_sdk_account_current">Logged in as %1$s</string>
+    <string name="junoframework_sdk_account_logout">Log out</string>
+    <string name="junoframework_sdk_close">Close</string>
+</resources>
